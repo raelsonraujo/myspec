@@ -6,7 +6,7 @@ Created by: `{{author}}`
 
 Created on: `{{date}}`
 
-Applies to: All Myspec skills that prescribe, implement, patch, inspect, or quantify code reachable from a critical path
+Applies to: `myspec-prescribe`, `myspec-implement`, `myspec-patch`, `myspec-inspect`, `myspec-audit`, `myspec-quantify`
 
 ## Rule
 

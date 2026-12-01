@@ -44,7 +44,6 @@ Esses limites coincidem com os padrões da regra CA1506, fixados em `CodeMetrics
 ## Documentos relacionados do contrato
 
 - `minhas-specs/metricas/conformidade-de-dependencias.md`, que julga a direção das dependências, enquanto esta métrica mede sua quantidade
-- `minhas-specs/metricas/tamanho-de-modulo.md`, já que classes grandes e muito acopladas costumam ter as mesmas causas
 
 ## Decisões e contrapartidas
 

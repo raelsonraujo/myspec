@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
@@ -1477,6 +1477,90 @@ describe('structured metric parsers and myspec gate', () => {
     const migrated = read(dir, 'minhas-specs/metricas/crap-score.md');
     assert.match(migrated, /"minhas-specs\/medicao\/coverage\/report\/Cobertura\.xml"/);
     assert.doesNotMatch(migrated, /my-specs\/measurement\//);
+  });
+
+  it('runs the dotnet-quality checks directly and shares one gate run for the approved checks', (t) => {
+    const dir = gitRepo();
+    const sdk = spawnSync('dotnet', ['--version'], { cwd: dir, encoding: 'utf8' });
+    if (sdk.status !== 0 || Number.parseInt(sdk.stdout, 10) < 10) {
+      t.skip('The .NET 10 SDK or later is required to execute the template verifier');
+      return;
+    }
+
+    writeFileSync(join(dir, 'App.csproj'), '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>');
+    writeFileSync(join(dir, 'Directory.Packages.props'), '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>');
+    runOk('install', '-d', dir, '-p', 'gemini', '-l', 'pt', '-t', 'dotnet-quality');
+    const workspace = 'minhas-specs';
+    const specId = '001-validar-entrada';
+    const specPath = join(dir, workspace, 'specs', specId);
+    mkdirSync(specPath);
+    const criteria = Array.from({ length: 15 }, (_, index) => `### CA-${String(index + 1).padStart(2, '0')} Validar`);
+    const spec = ['# Validar entrada', ...criteria, '```md', '### CA-99 Exemplo', '```', ''].join('\n');
+    const test = [
+      'class ParserTests {',
+      `[Xunit.Fact, Xunit.Trait("SpecAC", "${specId}/CA-01")]`,
+      'public void Parse_Empty_ReturnsError() { }',
+      `// SpecAC: ${specId}/CA-02`,
+      '[NUnit.Framework.Test] public void Parse_Valid_ReturnsValue() { }',
+      '[Xunit.Theory, Xunit.MemberData(nameof(ParserTestData.InvalidTestData), MemberType = typeof(ParserTestData))]',
+      `// SpecAC: ${specId}/CA-03`,
+      'public void Parse_Invalid_ReturnsError(string input) { }',
+      '[Xunit.Fact, Xunit.Trait("Category", "Architecture")]',
+      'public void DEP_01_Enforces_Boundary() { }',
+      '}',
+    ].join('\n');
+    const specFile = join(specPath, 'spec.md');
+    const testFile = join(dir, 'ParserTests.cs');
+    const invalidSpec = spec + '### PERF-01 Validar tempo\n';
+    const invalidTest = '[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Tests")]\n'
+      + test.replace('Parse_Empty_ReturnsError', 'ParseEmpty').replace('CA-01', 'CA-99');
+    const verifier = `${workspace}/medicao/.verify/Verify.cs`;
+    const violations = [
+      /spec-limits: .*16 acceptance criteria/,
+      /test-naming: .*Method_Condition_Result/,
+      /test-isolation: .*declare InternalsVisibleTo/,
+      /test-traceability: .*must resolve to/,
+    ];
+    writeFileSync(specFile, invalidSpec);
+    writeFileSync(testFile, invalidTest);
+
+    const direct = spawnSync('dotnet', ['run', '--file', verifier], { cwd: dir, encoding: 'utf8' });
+    assert.equal(direct.status, 1, direct.stderr || direct.stdout);
+    for (const violation of violations) assert.match(direct.stderr, violation);
+
+    const limitDoc = 'orientacoes-gerais/limite-de-criterios-de-aceitacao-por-spec.md';
+    runOk('approve', '-d', dir, `${workspace}/${limitDoc}`, '-c', 'Enable check');
+    writeFileSync(specFile, spec);
+    const partial = JSON.parse(runOk('gate', '-d', dir, '--project', '--json').stdout);
+    const partialLog = read(dir, partial.buildAndTest.logPath);
+    assert.match(partialLog, /spec-limits: passed/);
+    assert.doesNotMatch(partialLog, /^test-(naming|isolation|traceability):/m);
+
+    for (const document of [
+      'praticas-de-codigo/dados-e-nomes-de-testes',
+      'praticas-de-codigo/isolamento-de-testes-e-cobertura-comportamental',
+      'praticas-de-codigo/rastreabilidade-de-testes-a-criterios-de-aceitacao',
+    ]) {
+      runOk('approve', '-d', dir, `${workspace}/${document}.md`, '-c', 'Enable check');
+    }
+
+    writeFileSync(specFile, invalidSpec);
+    const failed = run('gate', '-d', dir, '--project', '--json');
+    assert.equal(failed.status, 1, failed.stderr || failed.stdout);
+    const failureLog = read(dir, JSON.parse(failed.stdout).buildAndTest.logPath);
+    for (const violation of violations) assert.match(failureLog, violation);
+
+    writeFileSync(specFile, spec);
+    writeFileSync(testFile, test);
+    const gate = JSON.parse(runOk('gate', '-d', dir, '--project', '--json').stdout);
+    assert.equal(gate.buildAndTest.status, 'ok');
+    assert.equal(gate.buildAndTest.sources.length, 4);
+    const { logPath } = gate.buildAndTest;
+    const log = read(dir, logPath);
+    assert.equal([...log.matchAll(/^# command:/gm)].length, 1);
+    assert.ok(log.includes(`# command: dotnet run --file ${verifier} -- --approved`));
+    assert.equal(readdirSync(join(dir, dirname(logPath))).filter((name) => name.endsWith('.log')).length, 1);
+    assert.equal([...log.matchAll(/^[-a-z]+: passed\./gm)].length, 4);
   });
 
   it('strips a leading repository-name wrapper from file-tree.md and tolerates punctuation in inspection verdicts', () => {

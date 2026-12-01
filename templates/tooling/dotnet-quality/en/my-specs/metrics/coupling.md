@@ -45,7 +45,6 @@ These targets match the CA1506 defaults, pinned in `CodeMetricsConfig.txt` (`CA1
 ## Related Contract Documents
 
 - `my-specs/metrics/dependency-conformance.md`, which judges the direction of dependencies while this metric measures their number
-- `my-specs/metrics/module-size.md`, since large and highly coupled classes usually share causes
 
 ## Decisions and Tradeoffs
 

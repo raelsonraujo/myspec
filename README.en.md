@@ -6,17 +6,17 @@ A spec-driven development (SDD) CLI for coding agents (Codex, Claude Code, and G
 
 ## Installation
 
-You need Node.js 20 or later. Download the 0.7.28 package and run the commands below from the folder where you saved it. [Download myspec-0.7.28.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.7.28/myspec-0.7.28.tgz)
+You need Node.js 20 or later. Download the 0.7.29 package and run the commands below from the folder where you saved it. [Download myspec-0.7.29.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.7.29/myspec-0.7.29.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.7.28.tgz
+npm install -g --ignore-scripts ./myspec-0.7.29.tgz
 myspec --version
 ```
 
 To check the file's origin and integrity before installing, use the [GitHub CLI](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.7.28 ./myspec-0.7.28.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.7.29 ./myspec-0.7.29.tgz --repo raelsonraujo/myspec
 ```
 
 ## Setting up a repository: `myspec install`
@@ -60,7 +60,7 @@ And installs these skills:
 
 Invoke a skill with `$myspec-setup` in Codex or `/myspec-setup` in Claude Code and Gemini. After installing, start with the setup skill, then prescribe your first spec.
 
-After upgrading the CLI, run `myspec install` in each repository to refresh the skills and the default workspace README. The update preserves specs, contract documents, and customized READMEs. Without `-p` or `-l`, the command reuses the installed values. Providers accumulate, and switching the language renames the workspace to the new language. With `-t dotnet-quality`, the CLI also generates .NET measurement scripts (coverage, complexity, CRAP, coupling, mutation, and performance), a proposed set of metrics for review, and a README with commands to install the dependencies.
+After upgrading the CLI, run `myspec install` in each repository to refresh the skills and the default workspace README. The update preserves specs, contract documents, and customized READMEs. Without `-p` or `-l`, the command reuses the installed values. Providers accumulate, and switching the language renames the workspace to the new language. With `-t dotnet-quality`, the CLI also generates .NET measurement scripts (coverage, complexity, CRAP, coupling, dependency conformance, and performance), proposed metrics, coding practices, and general guidelines, and a README with commands to install the dependencies.
 
 ## Commands
 

@@ -6,7 +6,7 @@ Criado por: `{{author}}`
 
 Criado em: `{{date}}`
 
-Aplica-se a: Todos os skills Myspec que compilam, testam, inspecionam ou quantificam o repositório
+Aplica-se a: `myspec-implementar`, `myspec-corrigir`, `myspec-inspecionar`, `myspec-auditar`, `myspec-quantificar`
 
 ## Regra
 

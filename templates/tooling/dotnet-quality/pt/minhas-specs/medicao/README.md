@@ -4,10 +4,9 @@ Esta pasta foi gerada por `myspec install --tooling dotnet-quality`. Cada script
 
 | Script | Métricas | Ferramenta |
 | --- | --- | --- |
-| `gerar-relatorio-de-cobertura` | cobertura de linhas e ramos, complexidade ciclomática, CRAP score e tamanho de módulo | Coverlet e ReportGenerator, em uma única execução de testes |
+| `gerar-relatorio-de-cobertura` | cobertura de linhas e ramos, complexidade ciclomática e CRAP score | Coverlet e ReportGenerator, em uma única execução de testes |
 | `medir-acoplamento` | acoplamento de tipos e membros | regra CA1506 dos analisadores do .NET SDK |
 | `executar-testes-de-arquitetura` | conformidade com as regras de dependência aprovadas em `minhas-specs/orientacoes-gerais/regras-de-dependencia.md` | ArchUnitNET |
-| `executar-testes-de-mutacao` | pontuação de mutação | Stryker.NET |
 | `executar-benchmarks` | bytes alocados e tempo médio por operação dos caminhos críticos aprovados em `minhas-specs/orientacoes-gerais/caminhos-criticos-de-performance.md` | BenchmarkDotNet |
 
 A pasta fica no workspace, ao lado de `minhas-specs/metricas/`: as métricas definem o que medir e os portões, e esta pasta guarda como medir. Os scripts encontram a raiz do repositório a partir da própria pasta, então podem ser executados de qualquer diretório.
@@ -38,22 +37,18 @@ dotnet add <ProjetoDeTestes>/<ProjetoDeTestes>.csproj package coverlet.collector
 
 As versões acima são as registradas nos arquivos de métrica em `minhas-specs/metricas/`. Se o projeto já usa outras, confirme a compatibilidade com o SDK e o framework de testes e atualize esses arquivos antes de aprová-los.
 
-### 2. Ferramentas locais
+### 2. Ferramenta local
 
-O ReportGenerator e o Stryker.NET são ferramentas **locais do repositório**, para que todas as pessoas e o CI usem a mesma versão. Se ainda não houver manifesto de ferramentas, crie-o na raiz:
+O ReportGenerator é uma ferramenta **local do repositório** para que todas as pessoas e o CI usem a mesma versão. Se ainda não houver manifesto de ferramentas, crie-o na raiz:
 
 ```bash
 dotnet new tool-manifest
 ```
 
-Instale as ferramentas no manifesto (`dotnet-tools.json` na raiz com o SDK .NET 10+, `.config/dotnet-tools.json` com SDKs anteriores):
+Instale o ReportGenerator no manifesto (`dotnet-tools.json` na raiz com o SDK .NET 10+, `.config/dotnet-tools.json` com SDKs anteriores):
 
 ```bash
 dotnet tool install dotnet-reportgenerator-globaltool --version 5.5.10
-```
-
-```bash
-dotnet tool install dotnet-stryker --version 5.0.0
 ```
 
 O acoplamento não precisa de instalação: a regra CA1506 faz parte dos analisadores do .NET SDK e é ativada apenas na compilação do `medir-acoplamento`, por `acoplamento.targets`, `acoplamento.globalconfig` e `CodeMetricsConfig.txt` desta pasta.
@@ -180,7 +175,7 @@ Os scripts já executam as restaurações de que precisam e não exigem ferramen
 
 Execute a partir da raiz do repositório. Se houver mais de uma solução na raiz, todo script aceita `-SolutionPath <caminho>` (PowerShell) ou `--solution <caminho>` (Bash).
 
-Cobertura, complexidade, CRAP score e tamanho de módulo:
+Cobertura, complexidade e CRAP score:
 
 ```bash
 pwsh -NoProfile -File minhas-specs/medicao/gerar-relatorio-de-cobertura.ps1
@@ -214,18 +209,6 @@ bash minhas-specs/medicao/executar-testes-de-arquitetura.sh
 
 Para executar apenas algumas regras, use `-Rules DEP-01,DEP-02` (PowerShell) ou `--rule DEP-01 --rule DEP-02` (Bash). O script termina com erro quando alguma regra é violada, depois de gravar os resultados.
 
-Pontuação de mutação, que leva de minutos a horas na solução inteira:
-
-```bash
-pwsh -NoProfile -File minhas-specs/medicao/executar-testes-de-mutacao.ps1
-```
-
-```bash
-bash minhas-specs/medicao/executar-testes-de-mutacao.sh
-```
-
-Para mutar apenas os arquivos de uma mudança, informe seus caminhos relativos à raiz com `-Files src/A.cs,src/B.cs` (PowerShell) ou `--file src/A.cs --file src/B.cs` (Bash), ou mute o que mudou desde um commit com `-Since <ref>` ou `--since <ref>`.
-
 Benchmarks, que levam minutos; feche outros aplicativos pesados e mantenha a máquina na tomada:
 
 ```bash
@@ -240,18 +223,16 @@ Para executar apenas alguns caminhos críticos, use `-Categories CP-01,CP-02` (P
 
 ## Resultados
 
-Cada script apaga e recria a própria pasta de resultados a cada execução. `cobertura/` e `benchmarks/` estão ignoradas por `minhas-specs/medicao/.gitignore`; `acoplamento/`, `arquitetura/` e `mutacao/` trazem o próprio `.gitignore`.
+Cada script apaga e recria sua pasta de resultados a cada execução. O `.gitignore` da pasta de medição cobre `cobertura/` e `benchmarks/`. As pastas `acoplamento/` e `arquitetura/` têm seu próprio `.gitignore`.
 
 | Arquivo | Conteúdo |
 | --- | --- |
 | `minhas-specs/medicao/cobertura/relatorio/index.html` | Relatório HTML com cobertura, complexidade e *Risk Hotspots* (CRAP score) |
-| `minhas-specs/medicao/cobertura/relatorio/Cobertura.xml` | Cobertura consolidada de linhas e ramos, `complexity` e linhas executáveis por método |
-| `minhas-specs/medicao/cobertura/relatorio/Summary.json` | Resumo legível por máquina, com `coverablelines` por classe |
+| `minhas-specs/medicao/cobertura/relatorio/Cobertura.xml` | Cobertura consolidada de linhas e ramos, com `complexity` por método |
+| `minhas-specs/medicao/cobertura/relatorio/Summary.json` | Resumo de cobertura legível por máquina |
 | `minhas-specs/medicao/cobertura/bruto/**/coverage.cobertura.xml` | Resultado bruto de cada projeto de testes |
 | `minhas-specs/medicao/acoplamento/*.sarif` | Log SARIF de cada projeto de produção, com os resultados `CA1506` acima do limite |
 | `minhas-specs/medicao/arquitetura/arquitetura_*.trx` | Resultado dos testes de arquitetura, um TRX por projeto de testes |
-| `minhas-specs/medicao/mutacao/reports/mutation-report.json` | Mutantes por arquivo, com status, mutador e posição |
-| `minhas-specs/medicao/mutacao/reports/mutation-report.html` | Relatório navegável da mutação |
 | `minhas-specs/medicao/benchmarks/results/*-report-github.md` | Tabela dos benchmarks com `Mean` e `Allocated` por operação |
 | `minhas-specs/medicao/benchmarks/results/*.json` | Estatísticas e memória dos benchmarks legíveis por máquina |
 
@@ -270,13 +251,11 @@ O `medir-acoplamento` recompila a solução em `Release`, sem build incremental,
 
 O `executar-testes-de-arquitetura` executa `dotnet test` em `Release` filtrando a categoria `Architecture` e grava os resultados TRX em `minhas-specs/medicao/arquitetura/`.
 
-O `executar-testes-de-mutacao` executa o Stryker.NET em modo solução com `minhas-specs/medicao/configuracao-do-stryker.json` e grava os relatórios JSON e HTML em `minhas-specs/medicao/mutacao/reports/`.
-
 O `executar-benchmarks` encontra o projeto `*.Benchmarks`, executa-o em `Release` com o diagnóstico de memória e exporta resultados JSON, além dos relatórios padrão Markdown GitHub, CSV e HTML, para `minhas-specs/medicao/benchmarks/results/`.
 
 ## Ajustes para este repositório
 
-- Em `cobertura.runsettings`, ajuste `Exclude` aos nomes dos seus assemblies de teste (o padrão exclui `*.Tests` e `*.xUnit.*`) e, se quiser restringir o escopo, adicione `<Include>[MeuProduto.*]*</Include>`. Mantenha as mesmas exclusões de arquivo em `mutate` de `configuracao-do-stryker.json`.
+- Em `cobertura.runsettings`, ajuste `Exclude` aos nomes dos seus assemblies de teste (o padrão exclui `*.Tests` e `*.xUnit.*`) e, se quiser restringir o escopo, adicione `<Include>[MeuProduto.*]*</Include>`.
 - Mantenha as pastas de resultados fora do controle de versão e os scripts e arquivos de configuração versionados.
 - Se o projeto de benchmarks não terminar em `.Benchmarks`, ajuste a exclusão de cobertura `[*.Benchmarks]*` e a condição de `acoplamento.targets` e informe o caminho do projeto ao `executar-benchmarks`.
 - Para mudar os limites de acoplamento, altere `CodeMetricsConfig.txt` e os portões de `minhas-specs/metricas/acoplamento.md` juntos.
@@ -286,6 +265,15 @@ O `executar-benchmarks` encontra o projeto `*.Benchmarks`, executa-o em `Release
 
 1. Instale as dependências acima e rode cada script uma vez para confirmar que os resultados são gerados.
 2. Rode o skill `myspec-configurar` para revisar e aprovar, todos criados como `Status: Proposto`:
-   - um arquivo por métrica em `minhas-specs/metricas/` (`complexidade-ciclomatica.md`, `cobertura-de-testes.md`, `crap-score.md`, `tamanho-de-modulo.md`, `acoplamento.md`, `conformidade-de-dependencias.md`, `pontuacao-de-mutacao.md` e `performance.md`), cada um com seus portões;
-   - as orientações `minhas-specs/orientacoes-gerais/comandos-de-build-e-teste.md`, `minhas-specs/orientacoes-gerais/regras-de-dependencia.md` e `minhas-specs/orientacoes-gerais/caminhos-criticos-de-performance.md`. Preencha as regras de dependência, os caminhos críticos e seus orçamentos antes de aprovar essas orientações.
+   - os seis documentos em [`minhas-specs/metricas/`](../metricas/), que definem as medições e os portões.
+   - os documentos em [`minhas-specs/orientacoes-gerais/`](../orientacoes-gerais/), que tratam de build e teste, regras de dependência, caminhos críticos de performance e limite de 15 critérios por spec. Preencha as regras de dependência, os caminhos críticos e seus orçamentos antes da aprovação.
+   - os documentos em [`minhas-specs/praticas-de-codigo/`](../praticas-de-codigo/), que tratam de tipos de nível superior por arquivo, rastreabilidade de testes, dados e nomes de testes, isolamento e cobertura comportamental.
 3. Após a aprovação, o skill `myspec-inspecionar` usa esses comandos para medir o código de cada spec, e o skill `myspec-quantificar` os usa para gerar o `minhas-specs/relatorio-de-qualidade.md` do projeto inteiro.
+
+O verificador em `.verify/Verify.cs` usa o SDK do .NET 10 ou superior. Na primeira execução, o .NET restaura a versão fixada do pacote Roslyn pelos feeds NuGet configurados se ela estiver ausente do cache local. Os quatro contratos compartilham o rótulo `dotnet-quality-rules`. O gate chama o verificador uma vez com `--approved`, que seleciona o `dotnetQualityCheck` de cada contrato aprovado.
+
+Execute sem argumentos a partir da raiz do repositório para obter o resultado das quatro verificações, independentemente do status de aprovação. Passe o nome de uma verificação após `--` para executá-la isoladamente.
+
+```bash
+dotnet run --file minhas-specs/medicao/.verify/Verify.cs
+```

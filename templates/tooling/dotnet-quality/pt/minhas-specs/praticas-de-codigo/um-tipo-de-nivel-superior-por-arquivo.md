@@ -6,13 +6,13 @@ Criado por: `{{author}}`
 
 Criado em: `{{date}}`
 
-Aplica-se a: implementação em arquivos-fonte C# sob `{{solution}}`, excluindo código gerado (`*.g.cs`, `*.Designer.cs`, `*.generated.cs`) e exceções estabelecidas pelo repositório
+Aplica-se a: `myspec-implementar`, `myspec-corrigir`, `myspec-inspecionar`, `myspec-auditar`, `myspec-quantificar`
 
 > Gerado por `myspec install --tooling dotnet-quality`. Revise esta prática frente às convenções do repositório e aprove-a com `myspec approve` ou `myspec-configurar`.
 
 ## Regra
 
-Coloque no máximo uma definição de nível superior de `class`, `record`, `struct` ou `interface` em cada arquivo-fonte C#, alinhando o nome do arquivo ao nome do tipo.
+Coloque no máximo uma definição de nível superior de `class`, `record`, `struct` ou `interface` em cada arquivo-fonte C# de `{{solution}}`, alinhando o nome do arquivo ao nome do tipo. Exclua o código gerado (`*.g.cs`, `*.Designer.cs`, `*.generated.cs`) e as exceções estabelecidas pelo repositório.
 
 ## Verificação
 

@@ -6,7 +6,7 @@ Criado por: `{{author}}`
 
 Criado em: `{{date}}`
 
-Aplica-se a: Todos os skills Myspec que prescrevem, implementam, corrigem, inspecionam ou quantificam código de produção
+Aplica-se a: `myspec-prescrever`, `myspec-implementar`, `myspec-corrigir`, `myspec-inspecionar`, `myspec-auditar`, `myspec-quantificar`
 
 ## Regra
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { listSkills, skillReferences } from '../dist/templates.js';
+import { listFiles, listSkills, skillReferences } from '../dist/templates.js';
 import { listToolingTemplates, localizeMeasurementPath, planTooling } from '../dist/tooling.js';
 
 const CLI = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
@@ -581,23 +581,22 @@ describe('myspec install --tooling', () => {
       'minhas-specs/medicao/CodeMetricsConfig.txt',
       'minhas-specs/medicao/executar-testes-de-arquitetura.ps1',
       'minhas-specs/medicao/executar-testes-de-arquitetura.sh',
-      'minhas-specs/medicao/executar-testes-de-mutacao.ps1',
-      'minhas-specs/medicao/executar-testes-de-mutacao.sh',
-      'minhas-specs/medicao/configuracao-do-stryker.json',
       'minhas-specs/medicao/.gitignore',
       'minhas-specs/medicao/.gitattributes',
       'minhas-specs/metricas/complexidade-ciclomatica.md',
       'minhas-specs/metricas/cobertura-de-testes.md',
       'minhas-specs/metricas/crap-score.md',
-      'minhas-specs/metricas/tamanho-de-modulo.md',
       'minhas-specs/metricas/acoplamento.md',
       'minhas-specs/metricas/conformidade-de-dependencias.md',
-      'minhas-specs/metricas/pontuacao-de-mutacao.md',
       'minhas-specs/metricas/performance.md',
       'minhas-specs/orientacoes-gerais/comandos-de-build-e-teste.md',
       'minhas-specs/orientacoes-gerais/regras-de-dependencia.md',
       'minhas-specs/orientacoes-gerais/caminhos-criticos-de-performance.md',
+      'minhas-specs/orientacoes-gerais/limite-de-criterios-de-aceitacao-por-spec.md',
       'minhas-specs/praticas-de-codigo/um-tipo-de-nivel-superior-por-arquivo.md',
+      'minhas-specs/praticas-de-codigo/rastreabilidade-de-testes-a-criterios-de-aceitacao.md',
+      'minhas-specs/praticas-de-codigo/dados-e-nomes-de-testes.md',
+      'minhas-specs/praticas-de-codigo/isolamento-de-testes-e-cobertura-comportamental.md',
     ]) {
       assert.ok(existsSync(join(dir, path)), path);
     }
@@ -608,6 +607,19 @@ describe('myspec install --tooling', () => {
     assert.ok(!existsSync(join(dir, 'minhas-specs/metricas/.gitkeep')));
     assert.ok(!existsSync(join(dir, 'minhas-specs/praticas-de-codigo/.gitkeep')));
     assert.ok(!existsSync(join(dir, 'minhas-specs/ferramentas.md')));
+    assert.deepEqual(readdirSync(join(dir, 'minhas-specs/metricas')).sort(), [
+      'acoplamento.md',
+      'cobertura-de-testes.md',
+      'complexidade-ciclomatica.md',
+      'conformidade-de-dependencias.md',
+      'crap-score.md',
+      'performance.md',
+    ]);
+    assert.match(
+      read(dir, 'minhas-specs/orientacoes-gerais/limite-de-criterios-de-aceitacao-por-spec.md'),
+      /^Status: Proposto$[\s\S]*\*\*15 critérios de aceitação\*\*/m,
+    );
+    assert.ok(!readdirSync(join(dir, 'minhas-specs/medicao')).some((file) => /mutacao|stryker/.test(file)));
     assert.match(read(dir, 'minhas-specs/metricas/crap-score.md'), /^Status: Proposto$/m);
     assert.match(read(dir, 'minhas-specs/metricas/crap-score.md'), /^## Portões$/m);
     assert.match(result.stdout, /aprovar as métricas em minhas-specs\/metricas\//);
@@ -631,8 +643,6 @@ describe('myspec install --tooling', () => {
       'crap-score.md',
       'cyclomatic-complexity.md',
       'dependency-conformance.md',
-      'module-size.md',
-      'mutation-score.md',
       'performance.md',
       'test-coverage.md',
     ]);
@@ -648,11 +658,8 @@ describe('myspec install --tooling', () => {
     assert.match(read(dir, 'my-specs/metrics/crap-score.md'), /^\| Highest CRAP score among methods \| `≤ 30` \| Both \| Attention \|$/m);
     assert.match(read(dir, 'my-specs/metrics/test-coverage.md'), /^- Reported values: line coverage and branch coverage/m);
     assert.match(read(dir, 'my-specs/metrics/test-coverage.md'), /^## Gates\n\nNone\.$/m);
-    assert.match(read(dir, 'my-specs/metrics/module-size.md'), /^\| Methods above 30 executable lines \| `= 0` \| Both \| Attention \|$/m);
     assert.match(read(dir, 'my-specs/metrics/coupling.md'), /^\| Members with coupling above 40 \| `= 0` \| Both \| Attention \|$/m);
     assert.match(read(dir, 'my-specs/metrics/dependency-conformance.md'), /^\| Violated dependency rules \| `= 0` \| Both \| Blocking \|$/m);
-    assert.match(read(dir, 'my-specs/metrics/mutation-score.md'), /^\| Mutation score of the changed files \| `≥ 60%` \| Changed code \| Attention \|$/m);
-    assert.match(read(dir, 'my-specs/metrics/mutation-score.md'), /`dotnet stryker --solution App\.slnx /);
     assert.ok(existsSync(join(dir, 'my-specs/general-guidelines/dependency-rules.md')));
     // The coupling thresholds and the gates of its metric must stay in sync.
     assert.equal(read(dir, 'my-specs/measurement/CodeMetricsConfig.txt'), 'CA1506(Type): 95\nCA1506: 40\n');
@@ -666,9 +673,20 @@ describe('myspec install --tooling', () => {
     assert.match(read(dir, 'my-specs/measurement/README.md'), /dotnet restore App\.slnx/);
     assert.match(read(dir, 'my-specs/measurement/README.md'), /dotnet sln App\.slnx add/);
     assert.ok(existsSync(join(dir, 'my-specs/general-guidelines/performance-critical-paths.md')));
-    assert.ok(existsSync(join(dir, 'my-specs/coding-practices/one-top-level-type-per-file.md')));
-    assert.match(read(dir, 'my-specs/coding-practices/one-top-level-type-per-file.md'), /^Status: Proposed$/m);
-    for (const script of ['run-coverage-report', 'run-benchmarks', 'run-coupling', 'run-architecture-tests', 'run-mutation']) {
+    assert.match(
+      read(dir, 'my-specs/general-guidelines/spec-acceptance-criteria-limit.md'),
+      /^Status: Proposed$[\s\S]*\*\*15 acceptance criteria\*\*/m,
+    );
+    for (const practice of [
+      'one-top-level-type-per-file',
+      'test-acceptance-criteria-traceability',
+      'test-data-and-naming',
+      'test-isolation-and-behavioral-coverage',
+    ]) {
+      assert.match(read(dir, `my-specs/coding-practices/${practice}.md`), /^Status: Proposed$/m, practice);
+    }
+    assert.ok(!readdirSync(join(dir, 'my-specs/measurement')).some((file) => /mutation|stryker/.test(file)));
+    for (const script of ['run-coverage-report', 'run-benchmarks', 'run-coupling', 'run-architecture-tests']) {
       assert.doesNotMatch(read(dir, `my-specs/measurement/${script}.sh`), /\r/, script);
       assert.ok(existsSync(join(dir, `my-specs/measurement/${script}.ps1`)), script);
     }
@@ -827,12 +845,12 @@ describe('tooling templates', () => {
   for (const template of listToolingTemplates()) {
     it(`${template.id} keeps its measurement scripts identical across languages except for their names`, () => {
       const englishDir = join(template.dir, 'en/my-specs/measurement');
-      const english = readdirSync(englishDir).filter((file) => file !== 'README.md');
+      const english = listFiles(englishDir).filter((file) => file !== 'README.md');
       for (const [language, folder] of [['pt', 'minhas-specs/medicao']]) {
         const names = template.measurementNames?.[language] ?? {};
         const localizedDir = join(template.dir, language, folder);
         assert.deepEqual(
-          readdirSync(localizedDir).filter((file) => file !== 'README.md').sort(),
+          listFiles(localizedDir).filter((file) => file !== 'README.md').sort(),
           english.map((file) => localizeMeasurementPath(file, names)).sort(),
           `${language} measurement files`,
         );
@@ -853,10 +871,12 @@ describe('tooling templates', () => {
       }
     });
 
-    it(`${template.id} provides every language with only known placeholders`, () => {
+    it(`${template.id} provides every language with known placeholders and skill names`, () => {
       for (const language of ['en', 'pt']) {
         assert.ok(template.description[language], `${language} description`);
         const planned = planTooling(template.id, language, { solution: 'S', author: 'A', date: 'D' });
+        const skills = new Set(listSkills(language).map((skill) => skill.name));
+        const appliesTo = language === 'en' ? 'Applies to:' : 'Aplica-se a:';
         const tooling = { en: 'my-specs/metrics/', pt: 'minhas-specs/metricas/' }[language];
         assert.ok([...planned.keys()].some((path) => path.startsWith(tooling)), `${language} ${tooling}`);
         const measurement = { en: 'my-specs/measurement/', pt: 'minhas-specs/medicao/' }[language];
@@ -864,6 +884,13 @@ describe('tooling templates', () => {
         assert.ok([...planned.keys()].every((path) => path.startsWith(measurement) || !/\.(sh|ps1)$/.test(path)), language);
         for (const [path, content] of planned) {
           assert.doesNotMatch(content, /\{\{/, `${language}: ${path} has an unrendered placeholder`);
+          if (/\/(coding-practices|general-guidelines|praticas-de-codigo|orientacoes-gerais)\/[^/]+\.md$/.test(path)) {
+            const field = content.split('\n').find((line) => line.startsWith(`${appliesTo} `));
+            assert.ok(field, `${path}: missing ${appliesTo}`);
+            for (const name of field.slice(appliesTo.length + 1).split(', ')) {
+              assert.ok(name.startsWith('`') && name.endsWith('`') && skills.has(name.slice(1, -1)), `${path}: ${name}`);
+            }
+          }
         }
       }
     });

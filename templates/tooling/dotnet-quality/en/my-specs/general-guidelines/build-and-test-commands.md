@@ -6,7 +6,7 @@ Created by: `{{author}}`
 
 Created on: `{{date}}`
 
-Applies to: All Myspec skills that build, test, inspect, or quantify the repository
+Applies to: `myspec-implement`, `myspec-patch`, `myspec-inspect`, `myspec-audit`, `myspec-quantify`
 
 ## Rule
 
