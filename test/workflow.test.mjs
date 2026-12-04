@@ -462,28 +462,27 @@ describe('deterministic lifecycle CLI commands', () => {
 });
 
 describe('YAML implementation blueprints', () => {
-  it('renders a hand-written YAML plan with Markdown annotations and checks only its YAML paths', () => {
+  it('renders a nested YAML plan with Markdown annotations and checks only the files', () => {
     const dir = gitRepo();
     runOk('install', '-d', dir, '-p', 'gemini', '-l', 'pt');
     const specDir = join(dir, 'minhas-specs/specs/001-pedido');
-    const path = 'src/pedido # revisão.ts';
+    const path = 'src/pedidos/pedido # revisão.ts';
     mkdirSync(specDir);
-    mkdirSync(join(dir, 'src'));
+    mkdirSync(join(dir, 'src/pedidos'), { recursive: true });
     writeFileSync(join(specDir, 'spec.md'), '# Pedido\n\n### CA-01: Grava pedido\n');
     writeFileSync(join(dir, 'minhas-specs/specs/manifesto.json'), JSON.stringify({
       versao: 1, especificacoes: [{ identificador: '001-pedido', situacao: 'proposta', inspecaoDeConclusao: null }],
     }));
     const yaml = `# Nome acordado com o desenvolvedor
-version: 1
-files:
-  - path: '${path}'
-    operation: add
-    context: >-
-      Armazenar pedidos validados
-      em um só lugar.
-  - path: package.json
-    operation: modify
-    context: Atualizar o comando de teste.
+version: 2
+tree:
+  package.json: "modify: Atualizar o comando de teste."
+  src:
+    pedidos:
+      'pedido # revisão.ts': >-
+        add: Armazenar pedidos validados
+        em um só lugar.
+  docs:
 `.trimEnd().replace(/\r?\n/g, '\r\n');
     const yamlPath = join(specDir, 'arvore-de-arquivos.yml');
     writeFileSync(yamlPath, yaml);
@@ -512,8 +511,13 @@ files:
 
     const rendered = runOk('1', 'ler', '-ft', '-d', dir).stdout;
     assert.match(rendered, /^# Árvore de arquivos da implementação/m);
-    assert.ok(rendered.includes('│   └── pedido # revisão.ts  # adicionar — Armazenar pedidos validados em um só lugar.'));
-    assert.match(rendered, /package\.json  # modificar — Atualizar o comando de teste\./);
+    assert.ok(rendered.includes([
+      '├── package.json  # modificar — Atualizar o comando de teste.',
+      '├── src/',
+      '│   └── pedidos/',
+      '│       └── pedido # revisão.ts  # adicionar — Armazenar pedidos validados em um só lugar.',
+      '└── docs/',
+    ].join('\n')));
     assert.match(rendered, /centraliza a gravação de pedidos/);
     assert.match(rendered, /CA-01: .*Conferir o pedido no teste de integração/);
     assert.match(rendered, /Manter o serviço sem dependências novas/);
@@ -544,6 +548,8 @@ files:
     assert.equal(missingYaml.stdout, '');
     assert.match(missingYaml.stderr, /Árvore de arquivos YAML não encontrada para a spec "001-order"/);
     writeFileSync(join(dir, 'src.txt'), 'changed\n');
+    mkdirSync(join(dir, 'src'));
+    writeFileSync(join(dir, 'src/orders.ts'), 'export {};\n');
 
     const file = join(specDir, 'file-tree.yaml');
     writeFileSync(file, 'version: [');
@@ -561,6 +567,14 @@ files:
     assert.equal(overlap.status, 1);
     assert.deepEqual(JSON.parse(overlap.stdout).finishedOverlaps, [{ specId: '001-order', status: 'finished', files: ['src.txt'] }]);
 
+    const nested = 'version: 2\ntree:\n  src:\n    orders.ts: add\n  test:\n';
+    writeFileSync(file, nested);
+    const nestedOverlap = run('check-patch', '-d', dir, '--json');
+    assert.equal(nestedOverlap.status, 1);
+    assert.deepEqual(JSON.parse(nestedOverlap.stdout).finishedOverlaps, [
+      { specId: '001-order', status: 'finished', files: ['src/orders.ts'] },
+    ]);
+
     const invalid = [
       ['version: [', /Invalid YAML file tree .*file-tree\.yaml/],
       [valid.replace('modify', 'move'), /operation for src\.txt must be add, modify, or delete/],
@@ -568,6 +582,10 @@ files:
       [valid + '  - path: src.txt\n    operation: delete\n', /Duplicate file path: src\.txt/],
       [valid.replace('src.txt', '../src.txt'), /repository-relative file path/],
       [valid + 'coverage:\n  AC-99:\n    verification: [manual]\n', /coverage\.AC-99 is not declared in spec\.md/],
+      [nested.replace('orders.ts: add', 'orders.ts: move'), /File "src\/orders\.ts" must use add, modify, or delete/],
+      [nested.replace('orders.ts: add', 'orders.ts: [add]'), /Node "src\/orders\.ts" must be a folder or have a file operation/],
+      ['version: 2\ntree:\n  src/orders.ts: add\n', /must be a single file or folder name/],
+      ['version: 2\ntree:\n  src:\n    orders.ts: add\n    orders.ts: delete\n', /Map keys must be unique/],
     ];
     for (const [yaml, expected] of invalid) {
       writeFileSync(file, yaml);

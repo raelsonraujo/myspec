@@ -1,14 +1,12 @@
-# Salve como arvore-de-arquivos.yaml ao lado de spec.md. Use caminhos relativos à raiz com barras /.
-# Cada arquivo precisa de path e operation (add para adicionar, modify para modificar, delete para excluir).
-# O campo context é opcional. Use os nomes de campos deste modelo em qualquer idioma.
+# Salve como arvore-de-arquivos.yaml ao lado de spec.md. Nomeie cada pasta e arquivo no nível correto em tree.
+# Indente os filhos sob a chave da pasta. Uma chave sem valor e sem filhos representa uma pasta vazia.
+# Use add, modify ou delete como valor do arquivo. Para explicar a operação, escreva "operação: contexto".
 # Coloque explicações mais detalhadas em anotacoes-da-arvore-de-arquivos.md.
-version: 1
-files:
-  - path: src/pedidos.ts
-    operation: modify
-    context: Validar pedidos antes de salvá-los.
-  - path: test/pedidos.test.ts
-    operation: add
-    context: >-
-      Verificar se pedidos inválidos são rejeitados
+version: 2
+tree:
+  src:
+    pedidos.ts: "modify: Validar pedidos antes de salvá-los."
+  test:
+    pedidos.test.ts: >-
+      add: Verificar se pedidos inválidos são rejeitados
       antes de chegarem ao armazenamento.

@@ -1,13 +1,12 @@
-# Save as file-tree.yaml beside spec.md. Use repository-relative paths with forward slashes.
-# Each file needs a path and an operation (add, modify, or delete). Context is optional.
+# Save as file-tree.yaml beside spec.md. Name each folder and file at its level under tree.
+# Indent children beneath folder keys. A key without children or a value is an empty folder.
+# Use add, modify, or delete as the file value. Quote "operation: context" to include a short reason.
 # Place longer explanations in file-tree-annotations.md.
-version: 1
-files:
-  - path: src/orders.ts
-    operation: modify
-    context: Validate orders before saving them.
-  - path: test/orders.test.ts
-    operation: add
-    context: >-
-      Verify that invalid orders are rejected
+version: 2
+tree:
+  src:
+    orders.ts: "modify: Validate orders before saving them."
+  test:
+    orders.test.ts: >-
+      add: Verify that invalid orders are rejected
       before they reach storage.

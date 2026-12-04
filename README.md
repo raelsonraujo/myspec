@@ -6,17 +6,17 @@ CLI de desenvolvimento orientado a especificações (SDD) para agentes de códig
 
 ## Instalação
 
-Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.9.0 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.9.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.9.0/myspec-0.9.0.tgz)
+Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.9.1 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.9.1.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.9.1/myspec-0.9.1.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.9.0.tgz
+npm install -g --ignore-scripts ./myspec-0.9.1.tgz
 myspec --version
 ```
 
 Para conferir a origem e a integridade do arquivo antes de instalar, use a [CLI do GitHub](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.9.0 ./myspec-0.9.0.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.9.1 ./myspec-0.9.1.tgz --repo raelsonraujo/myspec
 ```
 
 ## Configurando um repositório: `myspec install`
@@ -65,7 +65,7 @@ Depois de atualizar a CLI, rode `myspec install` em cada repositório para atual
 
 ## Como escrever a árvore de arquivos à mão
 
-Salve o [modelo YAML](templates/skills/pt/myspec-implementar/assets/modelo-de-arvore-de-arquivos.yaml) como `arvore-de-arquivos.yaml` ao lado de `spec.md`. Cada arquivo tem um `path` relativo à raiz, uma `operation` (`add` para adicionar, `modify` para modificar, `delete` para excluir) e um campo opcional `context` para explicar a operação. Registre explicações mais longas, responsabilidades, cobertura dos critérios de aceitação e decisões estruturais em [`anotacoes-da-arvore-de-arquivos.md`](templates/skills/pt/myspec-implementar/assets/modelo-de-anotacoes-da-arvore-de-arquivos.md).
+Salve o [modelo YAML](templates/skills/pt/myspec-implementar/assets/modelo-de-arvore-de-arquivos.yaml) como `arvore-de-arquivos.yaml` ao lado de `spec.md`. Sob `tree`, indente arquivos e subpastas sob a pasta correspondente. Uma chave sem valor e sem filhos representa uma pasta vazia. Dê a cada arquivo o valor `add`, `modify` ou `delete`. Para explicar a operação, use um valor entre aspas como `"modify: Validar pedidos antes de salvá-los."`. Registre explicações mais longas, responsabilidades, cobertura dos critérios de aceitação e decisões estruturais em [`anotacoes-da-arvore-de-arquivos.md`](templates/skills/pt/myspec-implementar/assets/modelo-de-anotacoes-da-arvore-de-arquivos.md).
 
 Peça à skill `myspec-implementar` que siga o plano que você escreveu. Projetos podem exigir um plano escrito pelo desenvolvedor por meio de uma orientação geral aprovada. Use `myspec <id> ler -ft` para conferir a árvore com as anotações e `myspec <id> abrir -ft` para abrir o plano. O Myspec procura `arvore-de-arquivos.yaml`, depois `arvore-de-arquivos.yml` e, por fim, o legado `arvore-de-arquivos.md`.
 

@@ -16,7 +16,10 @@ interface Coverage {
   verification: string[];
 }
 
+type TreeEntry = { name: string; children: TreeEntry[] } | { name: string; file: PlannedFile };
+
 interface FileTree {
+  entries: TreeEntry[];
   files: PlannedFile[];
   coverage: Record<string, Coverage>;
   structuralDecisions: string[];
@@ -60,8 +63,12 @@ export function parseYamlFileTree(content: string): FileTree {
   const document = parseDocument(content);
   const problem = document.errors[0] ?? document.warnings[0];
   if (problem) throw problem;
+  if (document.get('version') === 2) {
+    const tree = document.toJS({ mapAsMap: true, maxAliasCount: 0 });
+    return parseNestedFileTree(tree);
+  }
   const tree = mapping(document.toJS(), 'File tree', ['version', 'files', 'coverage', 'structuralDecisions']);
-  if (tree.version !== 1) throw new Error('File tree version must be 1');
+  if (tree.version !== 1) throw new Error('File tree version must be 1 or 2');
   if (!Array.isArray(tree.files)) throw new Error('files must be a list');
 
   const paths = new Set<string>();
@@ -96,12 +103,65 @@ export function parseYamlFileTree(content: string): FileTree {
   const structuralDecisions = tree.structuralDecisions === undefined
     ? []
     : strings(tree.structuralDecisions, 'structuralDecisions');
-  return { files, coverage, structuralDecisions };
+  return { entries: flatFileEntries(files), files, coverage, structuralDecisions };
 }
 
-interface Directory {
-  directories: Map<string, Directory>;
-  files: PlannedFile[];
+function parseNestedFileTree(document: Map<unknown, unknown>): FileTree {
+  for (const key of document.keys()) {
+    if (key !== 'version' && key !== 'tree') throw new Error(`File tree has an unknown field: ${String(key)}`);
+  }
+  const root = document.get('tree');
+  if (!(root instanceof Map)) throw new Error('tree must be a mapping');
+
+  const files: PlannedFile[] = [];
+  function readEntries(nodes: Map<unknown, unknown>, parent: string): TreeEntry[] {
+    return Array.from(nodes, ([key, value]) => {
+      const name = repositoryPath(key, `Node under ${parent || './'}`);
+      if (name.includes('/')) throw new Error(`Node "${name}" under ${parent || './'} must be a single file or folder name`);
+      const path = parent ? `${parent}/${name}` : name;
+      if (value === null) return { name, children: [] };
+      if (value instanceof Map) return { name, children: readEntries(value, path) };
+      if (typeof value !== 'string') {
+        throw new Error(`Node "${path}" must be a folder or have a file operation as its value`);
+      }
+      const [action] = value.split(':', 1);
+      const operation = OPERATIONS.find((item) => item === action.trim());
+      if (!operation) throw new Error(`File "${path}" must use add, modify, or delete, optionally followed by ": context"`);
+      const context = value.slice(action.length + 1).trim() || undefined;
+      const file = { path, operation, context };
+      files.push(file);
+      return { name, file };
+    });
+  }
+  const entries = readEntries(root, '');
+  return { entries, files, coverage: {}, structuralDecisions: [] };
+}
+
+function flatFileEntries(files: PlannedFile[]): TreeEntry[] {
+  interface Directory {
+    directories: Map<string, Directory>;
+    files: TreeEntry[];
+  }
+  const root: Directory = { directories: new Map(), files: [] };
+  for (const file of files) {
+    const segments = file.path.split('/');
+    const name = segments.pop()!;
+    let parent = root;
+    for (const segment of segments) {
+      let child = parent.directories.get(segment);
+      if (!child) {
+        child = { directories: new Map(), files: [] };
+        parent.directories.set(segment, child);
+      }
+      parent = child;
+    }
+    parent.files.push({ name, file });
+  }
+  const entries = (directory: Directory): TreeEntry[] => [
+    ...Array.from(directory.directories, ([name, child]) => ({ name, children: entries(child) })),
+    ...directory.files,
+  ];
+  return entries(root);
 }
 
 export function formatYamlFileTree(tree: FileTree, portuguese: boolean, annotations?: string): string {
@@ -116,38 +176,23 @@ export function formatYamlFileTree(tree: FileTree, portuguese: boolean, annotati
         coverage: 'Acceptance Criteria Coverage', decisions: 'Structural Decisions',
         add: 'add', modify: 'modify', delete: 'delete',
       };
-  const root: Directory = { directories: new Map(), files: [] };
-  for (const file of tree.files) {
-    const segments = file.path.split('/');
-    const name = segments.pop()!;
-    let parent = root;
-    for (const segment of segments) {
-      let child = parent.directories.get(segment);
-      if (!child) {
-        child = { directories: new Map(), files: [] };
-        parent.directories.set(segment, child);
-      }
-      parent = child;
-    }
-    parent.files.push({ ...file, path: name });
-  }
   const lines = [`# ${labels.title}`, '', `## ${labels.tree}`, '', '```text', './'];
-  const render = (directory: Directory, prefix: string) => {
-    const entries = [
-      ...[...directory.directories].map(([name, child]) => ({ label: `${name}/`, child })),
-      ...directory.files.map(({ path, operation, context }) => {
+  const render = (entries: TreeEntry[], prefix: string) => {
+    entries.forEach((entry, index) => {
+      const last = index === entries.length - 1;
+      const branch = `${prefix}${last ? '└──' : '├──'} ${entry.name}`;
+      if ('children' in entry) {
+        lines.push(`${branch}/`);
+        render(entry.children, prefix + (last ? '    ' : '│   '));
+      } else {
+        const { operation, context } = entry.file;
         const summary = context?.trim().replace(/\s*\r?\n\s*/g, ' ');
         const suffix = summary ? ` — ${summary}` : '';
-        return { label: `${path}  # ${labels[operation]}${suffix}`, child: undefined };
-      }),
-    ];
-    entries.forEach(({ label, child }, index) => {
-      const last = index === entries.length - 1;
-      lines.push(`${prefix}${last ? '└──' : '├──'} ${label}`);
-      if (child) render(child, prefix + (last ? '    ' : '│   '));
+        lines.push(`${branch}  # ${labels[operation]}${suffix}`);
+      }
     });
   };
-  render(root, '');
+  render(tree.entries, '');
   lines.push('```');
   if (annotations !== undefined) {
     if (annotations.trim()) lines.push('', annotations.trimEnd());

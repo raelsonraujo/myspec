@@ -6,17 +6,17 @@ A spec-driven development (SDD) CLI for coding agents (Codex, Claude Code, and G
 
 ## Installation
 
-You need Node.js 20 or later. Download the 0.9.0 package and run the commands below from the folder where you saved it. [Download myspec-0.9.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.9.0/myspec-0.9.0.tgz)
+You need Node.js 20 or later. Download the 0.9.1 package and run the commands below from the folder where you saved it. [Download myspec-0.9.1.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.9.1/myspec-0.9.1.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.9.0.tgz
+npm install -g --ignore-scripts ./myspec-0.9.1.tgz
 myspec --version
 ```
 
 To check the file's origin and integrity before installing, use the [GitHub CLI](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.9.0 ./myspec-0.9.0.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.9.1 ./myspec-0.9.1.tgz --repo raelsonraujo/myspec
 ```
 
 ## Setting up a repository: `myspec install`
@@ -65,7 +65,7 @@ After upgrading the CLI, run `myspec install` in each repository to refresh the 
 
 ## Writing the file tree by hand
 
-Save [the YAML template](templates/skills/en/myspec-implement/assets/file-tree-template.yaml) as `file-tree.yaml` beside `spec.md`. Each file gets a repository-relative `path`, an `operation` of `add`, `modify`, or `delete`, and an optional `context` field explaining the operation. Save longer explanations, responsibilities, acceptance-criteria coverage, and structural decisions in [`file-tree-annotations.md`](templates/skills/en/myspec-implement/assets/file-tree-annotations-template.md).
+Save [the YAML template](templates/skills/en/myspec-implement/assets/file-tree-template.yaml) as `file-tree.yaml` beside `spec.md`. Under `tree`, indent files and subfolders beneath their parent folder. A key with no value or children is an empty folder. Give each file a value of `add`, `modify`, or `delete`, or include a short explanation in a quoted value like `"modify: Validate orders before saving them."`. Save longer explanations, responsibilities, acceptance-criteria coverage, and structural decisions in [`file-tree-annotations.md`](templates/skills/en/myspec-implement/assets/file-tree-annotations-template.md).
 
 Ask `myspec-implement` to implement your plan as written. Projects can require a developer-authored plan in an approved general guideline. Use `myspec <id> read -ft` to review the rendered tree with its annotations and `myspec <id> open -ft` to open the plan itself. Myspec looks for `file-tree.yaml`, then `file-tree.yml`, then the legacy `file-tree.md`.
 
