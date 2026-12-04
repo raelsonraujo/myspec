@@ -6,17 +6,17 @@ CLI de desenvolvimento orientado a especificações (SDD) para agentes de códig
 
 ## Instalação
 
-Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.8.1 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.8.1.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.1/myspec-0.8.1.tgz)
+Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.9.0 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.9.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.9.0/myspec-0.9.0.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.8.1.tgz
+npm install -g --ignore-scripts ./myspec-0.9.0.tgz
 myspec --version
 ```
 
 Para conferir a origem e a integridade do arquivo antes de instalar, use a [CLI do GitHub](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.8.1 ./myspec-0.8.1.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.9.0 ./myspec-0.9.0.tgz --repo raelsonraujo/myspec
 ```
 
 ## Configurando um repositório: `myspec install`
@@ -62,6 +62,12 @@ E instala estas skills:
 Chame uma skill com `$myspec-configurar` no Codex ou `/myspec-configurar` no Claude Code e no Gemini. Depois de instalar, comece pela skill de configuração e, em seguida, prescreva a primeira spec.
 
 Depois de atualizar a CLI, rode `myspec install` em cada repositório para atualizar as skills e o README padrão do workspace. A atualização preserva as specs, os documentos do contrato e os READMEs personalizados. Sem `-p` ou `-l`, o comando reaproveita os valores já instalados. Os providers se acumulam, e trocar o idioma renomeia o workspace para o novo idioma. Com `-t dotnet-quality`, a CLI também gera scripts de medição para .NET (cobertura, complexidade, CRAP, acoplamento, conformidade de dependências e performance), documentos propostos de métricas e regras e um README com os comandos de instalação das dependências.
+
+## Como escrever a árvore de arquivos à mão
+
+Salve o [modelo YAML](templates/skills/pt/myspec-implementar/assets/modelo-de-arvore-de-arquivos.yaml) como `arvore-de-arquivos.yaml` ao lado de `spec.md`. Cada arquivo tem um `path` relativo à raiz, uma `operation` (`add` para adicionar, `modify` para modificar, `delete` para excluir) e um campo opcional `context` para explicar a operação. Registre explicações mais longas, responsabilidades, cobertura dos critérios de aceitação e decisões estruturais em [`anotacoes-da-arvore-de-arquivos.md`](templates/skills/pt/myspec-implementar/assets/modelo-de-anotacoes-da-arvore-de-arquivos.md).
+
+Peça à skill `myspec-implementar` que siga o plano que você escreveu. Projetos podem exigir um plano escrito pelo desenvolvedor por meio de uma orientação geral aprovada. Use `myspec <id> ler -ft` para conferir a árvore com as anotações e `myspec <id> abrir -ft` para abrir o plano. O Myspec procura `arvore-de-arquivos.yaml`, depois `arvore-de-arquivos.yml` e, por fim, o legado `arvore-de-arquivos.md`.
 
 ## Comandos
 
@@ -125,11 +131,12 @@ Diz se as alterações atuais no Git podem seguir como correção: no máximo 5 
 
 ### `myspec <spec> open` (`abre` ou `abrir`)
 
-Abre o `spec.md` da spec no VS Code. Com `-ft` ou `--file-tree`, abre a árvore de arquivos da spec. Para usar outro editor, defina `MYSPEC_EDITOR` (por exemplo, `cursor` ou `code -r`).
+Abre o `spec.md` da spec no VS Code. Use `--file-tree` (`-ft`) para abrir a árvore de arquivos ou `--file-tree-yaml` (`-fty`) para abrir apenas a árvore em YAML. Para usar outro editor, defina `MYSPEC_EDITOR` (por exemplo, `cursor` ou `code -r`).
 
 ```bash
 myspec 7 abre
 myspec 7 abre -ft
+myspec 7 abre -fty
 ```
 
 ### `myspec <spec> criteria [<N>]` (`criterio` ou `critério`)
@@ -145,13 +152,14 @@ O número precisa ser exato: `5`, `05` e `CA-05` levam ao mesmo critério.
 
 ### `myspec <spec> read` (`ler`)
 
-Imprime o `spec.md` no terminal. Use `--file-tree` (`-ft`) para imprimir a árvore de arquivos ou `--smoke` (`-s`) para ler só a seção de smoke da spec. `-h` pode ser combinado com `-ft` para consultar o histórico de revisões da árvore, quando existir.
+Imprime o `spec.md` no terminal. Use `--file-tree` (`-ft`) para exibir a árvore com as anotações em Markdown, `--file-tree-yaml` (`-fty`) para imprimir só o YAML original ou `--smoke` (`-s`) para ler só a seção de smoke da spec. Combine `-h` com `-ft` para consultar o histórico de revisões quando o Markdown tiver essa seção.
 
 ```bash
 myspec 1 ler
 myspec 1 ler -s
 myspec 1 ler --historico
 myspec 1 ler -ft
+myspec 1 ler -fty
 myspec 1 ler -ft -h
 ```
 

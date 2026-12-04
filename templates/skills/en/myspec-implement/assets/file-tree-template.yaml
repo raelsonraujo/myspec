@@ -1,0 +1,13 @@
+# Save as file-tree.yaml beside spec.md. Use repository-relative paths with forward slashes.
+# Each file needs a path and an operation (add, modify, or delete). Context is optional.
+# Place longer explanations in file-tree-annotations.md.
+version: 1
+files:
+  - path: src/orders.ts
+    operation: modify
+    context: Validate orders before saving them.
+  - path: test/orders.test.ts
+    operation: add
+    context: >-
+      Verify that invalid orders are rejected
+      before they reach storage.

@@ -14,11 +14,11 @@ Os documentos do contrato são compartilhados com o time e registram criador e a
 | `relatorios/relatorio-de-qualidade.md` | Valores das métricas aprovadas no projeto inteiro com oportunidades de melhoria. A pasta `relatorios/` tem o próprio `.gitignore` e fica fora do controle de versão | `myspec-quantificar` |
 | `relatorios/relatorio-de-conformidade.md` | Avaliação geral das regras aprovadas do repositório, com evidências, violações e lacunas de revisão | `myspec-auditar` |
 | `specs/manifesto.json` | Ciclo de vida das specs e referências às inspeções finais | `myspec-configurar`, `myspec-prescrever`, `myspec-implementar`, `myspec-inspecionar` |
-| `specs/NNN-<nome>/` | `spec.md`, `arvore-de-arquivos.md` e `inspecoes/inspecao-NNN.md` de cada mudança | `myspec-prescrever`, `myspec-implementar`, `myspec-inspecionar` |
+| `specs/NNN-<nome>/` | `spec.md`, `arvore-de-arquivos.yaml`, `anotacoes-da-arvore-de-arquivos.md` e `inspecoes/inspecao-NNN.md` de cada mudança | `myspec-prescrever`, `myspec-implementar`, `myspec-inspecionar` |
 
 ## Fluxo de trabalho
 
-`specs/manifesto.json` rastreia cada spec pelo nome exato da pasta. A configuração o constrói a partir de evidências de implementação e inspeção existentes quando ausente. O ciclo só avança `proposta → ativa → finalizada`: prescrever acrescenta novas specs como `proposta`; implementar cria o plano `arvore-de-arquivos.md` no estado atual (parando por padrão para conferência do desenvolvedor, ou prosseguindo automaticamente quando pedido explicitamente pelo desenvolvedor ou autorizado por orientação geral aprovada) e ativa a spec (`myspec <id> activate`, registrando `commitBase`) imediatamente antes de editar código/testes; inspecionar executa portões determinísticos via `myspec <id> gate` (preferencialmente em contexto limpo), registra uma inspeção `Apta` ou `Apta com ressalvas` com o commit inspecionado e apresenta os achados para o desenvolvedor finalizar via `myspec <id> finish` ou confirmação explícita. Só então a entrada passa a `finalizada` com sua `inspecaoDeConclusao`. Inspeção bloqueada mantém a spec ativa. Uma spec `proposta` que o desenvolvedor decide não implementar passa a `descartada`, situação final com `inspecaoDeConclusao: null`; a pasta continua como registro. Chaves JSON e valores de situação são escritos em português brasileiro.
+`specs/manifesto.json` rastreia cada spec pelo nome exato da pasta. A configuração o constrói a partir de evidências de implementação e inspeção existentes quando ausente. O ciclo só avança `proposta → ativa → finalizada`: prescrever acrescenta novas specs como `proposta`; implementar usa o plano do desenvolvedor ou prepara `arvore-de-arquivos.yaml` para conferência e ativa a spec (`myspec <id> activate`, registrando `commitBase`) imediatamente antes de editar código/testes; inspecionar executa portões determinísticos via `myspec <id> gate` (preferencialmente em contexto limpo), registra uma inspeção `Apta` ou `Apta com ressalvas` com o commit inspecionado e apresenta os achados para o desenvolvedor finalizar via `myspec <id> finish` ou confirmação explícita. Só então a entrada passa a `finalizada` com sua `inspecaoDeConclusao`. Inspeção bloqueada mantém a spec ativa. Uma spec `proposta` que o desenvolvedor decide não implementar passa a `descartada`, situação final com `inspecaoDeConclusao: null`; a pasta continua como registro. Chaves JSON e valores de situação são escritos em português brasileiro.
 
 ```json
 {
@@ -34,6 +34,8 @@ Os documentos do contrato são compartilhados com o time e registram criador e a
 
 Os critérios BDD de cada `spec.md` são a fonte única da verdade dos comportamentos mensuráveis específicos da mudança. A prescrição define cada resultado obrigatório específico da mudança em cenário identificado com `Dado / Quando / Então` (`CA-01` etc.); a árvore mapeia esses IDs para locais de produção e verificação, a implementação verifica seus resultados e a inspeção julga os mesmos cenários com evidências. Resumo, escopo e suposições dão contexto e limites, sem criar requisitos comportamentais adicionais.
 
+Para definir o plano, escreva `arvore-de-arquivos.yaml` ao lado de `spec.md` usando o modelo YAML da skill `myspec-implementar`. Use `context` para explicar brevemente a operação e `anotacoes-da-arvore-de-arquivos.md` para detalhar responsabilidades, cobertura dos critérios de aceitação e decisões estruturais. Uma orientação geral aprovada pode exigir autoria do desenvolvedor. Use `myspec <id> ler -ft` para conferir a árvore com as anotações e `myspec <id> abrir -ft` para editar o plano. Os planos em Markdown existentes continuam funcionando.
+
 Specs propostas e ativas descrevem somente a unidade de trabalho que exigem, no estado atual. Criar ou revisar uma spec remove contexto, escopo e critérios obsoletos e reescreve o que continua válido como requisito direto, sem comparações com revisões anteriores no corpo. Quando o contexto anterior importar, por exemplo quando uma spec altera comportamento entregue por outra, ele fica somente em uma seção opcional `## Histórico de revisões` no fim da spec, ou na seção equivalente que o projeto já usa, com o que mudou e por quê. Implementação e inspeção tratam essa seção como contexto, nunca como requisito. Specs finalizadas permanecem congeladas.
 
 Regras de arquitetura, práticas de código, orientações gerais e portões de métricas aprovados são exigidos diretamente de seus documentos, sem CA em cada spec. Não repita nem parafraseie regras do repositório como critérios, inclusive critérios genéricos de conformidade; referencie a origem somente quando precisar de contexto. Sua ausência nos critérios não é lacuna de contrato, e a inspeção registra violações contra a regra de origem separadamente dos resultados de CAs.
@@ -46,7 +48,7 @@ Corrigir é a exceção para trabalho ainda não finalizado ou mudanças que nã
 | --- | --- |
 | `myspec-configurar` | Constrói o manifesto de specs e define métricas e seus portões, regras de arquitetura, práticas de código e orientações gerais. |
 | `myspec-prescrever` | Transforma uma solicitação de mudança em uma spec testável e registra como proposta. |
-| `myspec-implementar` | Cria o plano `arvore-de-arquivos.md` no estado atual (conferência por padrão; automático sob pedido ou orientação aprovada), ativa e implementa a spec. |
+| `myspec-implementar` | Usa ou cria o plano `arvore-de-arquivos.yaml` (conferência por padrão; automático sob pedido ou orientação aprovada), ativa e implementa a spec. |
 | `myspec-inspecionar` | Revisa a implementação (preferencialmente em contexto limpo) contra a spec, regras aprovadas e `myspec gate`, registrando a inspeção para finalização via `myspec finish`. |
 | `myspec-corrigir` | Faz um ajuste pequeno de no máximo cinco arquivos por padrão (verificado com `myspec check-patch`), substituível por orientação geral aprovada; impactos em finalizadas exigem nova spec. |
 | `myspec-quantificar` | Executa `myspec gate --project` para julgar métricas aprovadas do projeto inteiro e sugerir melhorias que podem originar novas specs. |
@@ -60,16 +62,16 @@ Um ciclo típico após a configuração:
 prescrever > implementar (conferência da árvore ou automático opcional) > implementar > inspecionar (`myspec gate`) > `myspec finish` > prescrever (próxima spec)
 ```
 
-Repita implementar ou corrigir seguido de inspecionar quantas vezes precisar. Prefira implementar a corrigir quando a mudança exceder o limite de arquivos aplicável ou afetar spec `proposta` ou sem `arvore-de-arquivos.md`.
+Repita implementar ou corrigir seguido de inspecionar quantas vezes precisar. Prefira implementar a corrigir quando a mudança exceder o limite de arquivos aplicável ou afetar spec `proposta` ou sem plano de árvore de arquivos.
 
 - `myspec aprovar <caminho>` aprova documentos do contrato com identidade Git. `myspec <id> ativar` ativa a spec e registra `commitBase`.
 - `myspec [<id>] portao [--project]` executa builds, testes, verificações estruturadas de métricas e verificação de desvio da árvore. `myspec <id> finalizar` valida a última inspeção apta e a base Git antes de finalizar. `myspec conferir-correcao` valida a elegibilidade de correções.
 - `myspec listar` imprime todas as specs em ordem numérica, no formato `NNN - título [status]`. Specs que ainda não constam no manifesto aparecem como `sem registro`. Use `--filter` ou `-f` com os status separados por vírgula, como em `myspec listar -f ativa,finalizada`.
-- `myspec <id> criterio [<N>]` lista os critérios ou mostra um deles por completo. `myspec <id> ler` imprime o `spec.md`, a seção de smoke com `-s` ou a árvore de arquivos com `-ft`.
+- `myspec <id> criterio [<N>]` lista os critérios ou mostra um deles por completo. `myspec <id> ler` imprime o `spec.md`. Use `-s` para a seção de smoke, `-ft` para a árvore e as anotações ou `-fty` para o YAML original.
 - `myspec <id> inspecao` imprime a inspeção mais recente, o veredito com `-s` ou os achados atuais com `-f`.
 - `myspec regra` e `myspec metrica` listam documentos do contrato, imprimem o documento indicado pelo nome ou imprimem todos da categoria com `-f`.
 
-`ler`, `inspecao`, `regra` e `metrica` omitem as seções de histórico por padrão. Use `-h` ou `--historico` para imprimir apenas o histórico, como `Histórico de revisões` em specs, `Histórico de aprovação` em documentos do contrato e `Achados anteriores` em inspeções. Use `myspec <id> ler -ft -h` para consultar o histórico da árvore de arquivos, quando existir, e `--help` para ver a ajuda.
+`ler`, `inspecao`, `regra` e `metrica` omitem as seções de histórico por padrão. Use `-h` ou `--historico` para imprimir apenas o histórico, como `Histórico de revisões` em specs, `Histórico de aprovação` em documentos do contrato e `Achados anteriores` em inspeções. Use `myspec <id> ler -ft -h` quando as anotações ou o plano legado em Markdown tiverem seção de histórico, e `--help` para ver a ajuda.
 
 Invoque um skill com `$nome` no Codex ou `/nome` no Claude Code e no Gemini (Antigravity / Gemini CLI), por exemplo `$myspec-configurar` ou `/myspec-configurar`.
 

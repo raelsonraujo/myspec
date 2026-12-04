@@ -34,13 +34,13 @@ Maintain `my-specs/specs/manifest.json` (separate from CLI `my-specs/myspec.json
 `{"version":1,"specs":[{"id":"001-example","status":"proposed","completionInspection":null,"baseCommit":null}]}` (`baseCommit` is optional; Portuguese uses `specs/manifesto.json` with `proposta → ativa → finalizada`).
 
 Lifecycle only advances `proposed → active → finished`, and a `proposed` spec may end as `discarded`:
-- `proposed`: implementation has not started (writing `file-tree.md` alone does not activate a spec).
+- `proposed`: implementation has not started (writing the file-tree blueprint alone leaves it proposed).
 - `active`: implementation started (`myspec <id> activate` records `baseCommit` before the first source/test edit).
 - `finished`: finalized via `myspec <id> finish` or explicit developer confirmation after a `Ready` / `Ready with observations` (`Apta` / `Apta com ressalvas`) inspection; `completionInspection` stores the three-digit sequence (`"002"`), `null` otherwise.
 - `discarded`: the developer explicitly decided not to implement a `proposed` spec. It is final, with `completionInspection: null`; the folder and `spec.md` stay as a record, and the ID is never reused.
 
 When reconciling a missing manifest or untracked specs:
-- Inspect each spec (`myspec <id> read`), `file-tree.md`, latest inspection (`myspec <id> inspection` or `-s` for its verdict), code/tests, and git history.
+- Inspect each spec (`myspec <id> read`), the file tree (`myspec <id> read -ft`), latest inspection (`myspec <id> inspection` or `-s` for its verdict), code/tests, and git history.
 - Assign `finished` only with explicit developer confirmation of the latest passing inspection; assign `active` when implementation began without confirmation; assign `proposed` only when implementation has not begun; assign `discarded` only with an explicit developer decision not to implement. Ask if evidence is ambiguous.
 - Preserve existing entries, completion references, and custom fields; never downgrade statuses, reset the manifest, or reopen `finished` or `discarded` specs. Report malformed data or conflicts rather than overwriting them.
 - Finished and discarded specs, trees, inspections, and completion entries are immutable baselines; any later impact requires a new spec via `{{skill:myspec-prescribe}}`.

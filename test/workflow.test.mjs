@@ -402,7 +402,7 @@ describe('deterministic lifecycle CLI commands', () => {
     assert.equal(read(dir, 'minhas-specs/specs/001-dropped/spec.md'), discardedSpec);
   });
 
-  it('opens a spec or its file tree by number with open/abre', () => {
+  it('opens a spec, its file tree, or only its YAML blueprint with open/abre', () => {
     const dir = gitRepo();
     runOk('install', '-d', dir, '-p', 'claude', '-l', 'en');
     mkdirSync(join(dir, 'my-specs/specs/007-checkout'), { recursive: true });
@@ -424,18 +424,30 @@ describe('deterministic lifecycle CLI commands', () => {
     // Without a file tree yet, -ft reports it instead of launching the editor.
     const missing = open('7', 'open', '-d', dir, '-ft');
     assert.equal(missing.status, 2);
-    assert.match(missing.stderr, /File tree not found: my-specs\/specs\/007-checkout\/file-tree\.md/);
+    assert.match(missing.stderr, /File tree not found: my-specs\/specs\/007-checkout\/file-tree\.yaml/);
 
     writeFileSync(join(dir, 'my-specs/specs/007-checkout/file-tree.md'), '# File tree\n');
     assert.equal(open('007', 'open', '-d', dir, '-ft').status, 0);
-    assert.equal(open('7', 'open', '-d', dir, '--file-tree').status, 0);
-    assert.deepEqual(opened().slice(1).map((line) => line.split('/').at(-1)), ['file-tree.md', 'file-tree.md']);
+    const missingYaml = open('7', 'open', '-d', dir, '-fty');
+    assert.equal(missingYaml.status, 2);
+    assert.match(missingYaml.stderr, /YAML file tree not found for spec "007-checkout"/);
+    assert.equal(opened().length, 2);
+
+    writeFileSync(join(dir, 'my-specs/specs/007-checkout/file-tree.yml'), 'version: [');
+    assert.equal(open('7', 'open', '-d', dir, '-fty').status, 0);
+    assert.match(opened().at(-1), /\/file-tree\.yml$/);
+    // The editor can open a YAML draft even while it is being fixed.
+    writeFileSync(join(dir, 'my-specs/specs/007-checkout/file-tree.yaml'), 'version: [');
+    assert.equal(open('7', 'open', '-d', dir, '--file-tree-yaml').status, 0);
+    assert.match(opened().at(-1), /\/file-tree\.yaml$/);
+    assert.equal(open('7', 'open', '-d', dir, '-ft', '-fty').status, 2);
+    assert.deepEqual(opened().slice(1).map((line) => line.split('/').at(-1)), ['file-tree.md', 'file-tree.yml', 'file-tree.yaml']);
 
     // Portuguese names answer in Portuguese and use the Portuguese file tree name.
     runOk('install', '-d', dir, '-l', 'pt');
-    const pt = open('7', 'abre', '-d', dir, '-ft');
+    const pt = open('7', 'abre', '-d', dir, '-fty');
     assert.equal(pt.status, 0, pt.stderr);
-    assert.match(pt.stdout, /^Aberto: minhas-specs\/specs\/007-checkout\/arvore-de-arquivos\.md$/m);
+    assert.match(pt.stdout, /^Aberto: minhas-specs\/specs\/007-checkout\/arvore-de-arquivos\.yaml$/m);
     assert.match(open('9', 'abrir', '-d', dir).stderr, /Nenhuma pasta de spec com o número 009/);
     assert.match(open('abre', '-d', dir).stderr, /Uso: myspec <spec> abre/);
 
@@ -446,6 +458,127 @@ describe('deterministic lifecycle CLI commands', () => {
     });
     assert.equal(broken.status, 1);
     assert.match(broken.stderr, /Could not open minhas-specs\/specs\/007-checkout\/spec\.md/);
+  });
+});
+
+describe('YAML implementation blueprints', () => {
+  it('renders a hand-written YAML plan with Markdown annotations and checks only its YAML paths', () => {
+    const dir = gitRepo();
+    runOk('install', '-d', dir, '-p', 'gemini', '-l', 'pt');
+    const specDir = join(dir, 'minhas-specs/specs/001-pedido');
+    const path = 'src/pedido # revisão.ts';
+    mkdirSync(specDir);
+    mkdirSync(join(dir, 'src'));
+    writeFileSync(join(specDir, 'spec.md'), '# Pedido\n\n### CA-01: Grava pedido\n');
+    writeFileSync(join(dir, 'minhas-specs/specs/manifesto.json'), JSON.stringify({
+      versao: 1, especificacoes: [{ identificador: '001-pedido', situacao: 'proposta', inspecaoDeConclusao: null }],
+    }));
+    const yaml = `# Nome acordado com o desenvolvedor
+version: 1
+files:
+  - path: '${path}'
+    operation: add
+    context: >-
+      Armazenar pedidos validados
+      em um só lugar.
+  - path: package.json
+    operation: modify
+    context: Atualizar o comando de teste.
+`.trimEnd().replace(/\r?\n/g, '\r\n');
+    const yamlPath = join(specDir, 'arvore-de-arquivos.yml');
+    writeFileSync(yamlPath, yaml);
+    const annotationsPath = join(specDir, 'anotacoes-da-arvore-de-arquivos.md');
+    const history = '## Histórico de revisões\n\n- Anotação anterior.\n';
+    const annotations = [
+      '# Anotações da árvore de arquivos', '',
+      '## Responsabilidades dos arquivos', '',
+      `- \`${path}\` centraliza a gravação de pedidos.`, '',
+      '## Cobertura dos critérios de aceitação', '',
+      '- CA-01: Conferir o pedido no teste de integração.', '',
+      '## Decisões estruturais', '',
+      '- Manter o serviço sem dependências novas. O arquivo `src/extra.ts` fica fora do plano.', '',
+      history,
+    ].join('\n');
+    writeFileSync(annotationsPath, annotations);
+    assert.equal(runOk('1', 'ler', '-fty', '-d', dir).stdout, yaml);
+    assert.equal(runOk('1', 'read', '--file-tree-yaml', '-d', dir).stdout, yaml);
+    for (const flag of ['-ft', '-s', '-h']) {
+      assert.equal(run('1', 'ler', '-fty', flag, '-d', dir).status, 2);
+    }
+    assert.equal(run('1', 'criterio', '-fty', '-d', dir).status, 2);
+    runOk('1', 'ativar', '-d', dir);
+    writeFileSync(join(dir, path), 'export {};\n');
+    writeFileSync(join(dir, 'src/extra.ts'), 'export {};\n');
+
+    const rendered = runOk('1', 'ler', '-ft', '-d', dir).stdout;
+    assert.match(rendered, /^# Árvore de arquivos da implementação/m);
+    assert.ok(rendered.includes('│   └── pedido # revisão.ts  # adicionar — Armazenar pedidos validados em um só lugar.'));
+    assert.match(rendered, /package\.json  # modificar — Atualizar o comando de teste\./);
+    assert.match(rendered, /centraliza a gravação de pedidos/);
+    assert.match(rendered, /CA-01: .*Conferir o pedido no teste de integração/);
+    assert.match(rendered, /Manter o serviço sem dependências novas/);
+    assert.doesNotMatch(rendered, /Anotação anterior/);
+    assert.equal(runOk('1', 'ler', '-ft', '-h', '-d', dir).stdout, history);
+
+    const report = JSON.parse(runOk('1', 'portao', '-d', dir, '--skip-run', '--json').stdout);
+    assert.match(report.fileTreeDrift.fileTreePath, /arvore-de-arquivos\.yml$/);
+    assert.deepEqual(report.fileTreeDrift.planned, ['package.json', path]);
+    assert.deepEqual(report.fileTreeDrift.unplanned, ['src/extra.ts']);
+    assert.deepEqual(report.fileTreeDrift.untouched, ['package.json']);
+    assert.equal(readFileSync(yamlPath, 'utf8'), yaml);
+    assert.equal(readFileSync(annotationsPath, 'utf8'), annotations);
+  });
+
+  it('uses YAML for patch overlap and reports invalid blueprints even when Markdown exists', () => {
+    const dir = gitRepo();
+    runOk('install', '-d', dir, '-p', 'gemini', '-l', 'en');
+    const specDir = join(dir, 'my-specs/specs/001-order');
+    mkdirSync(specDir);
+    writeFileSync(join(specDir, 'spec.md'), '# Orders\n\n### AC-01: Orders\n');
+    writeFileSync(join(dir, 'my-specs/specs/manifest.json'), JSON.stringify({
+      version: 1, specs: [{ id: '001-order', status: 'finished', completionInspection: '001' }],
+    }));
+    writeFileSync(join(specDir, 'file-tree.md'), '## File Responsibilities\n- `other.ts`: legacy.\n');
+    const missingYaml = run('1', 'ler', '-fty', '-d', dir);
+    assert.equal(missingYaml.status, 2);
+    assert.equal(missingYaml.stdout, '');
+    assert.match(missingYaml.stderr, /Árvore de arquivos YAML não encontrada para a spec "001-order"/);
+    writeFileSync(join(dir, 'src.txt'), 'changed\n');
+
+    const file = join(specDir, 'file-tree.yaml');
+    writeFileSync(file, 'version: [');
+    assert.equal(runOk('1', 'read', '-fty', '-d', dir).stdout, 'version: [');
+    const valid = 'version: 1\nfiles:\n  - path: src.txt\n    operation: modify\n';
+    const oldYaml = valid + '    responsibility: Old embedded annotation.\n'
+      + 'coverage:\n  AC-01:\n    verification: [manual]\n'
+      + 'structuralDecisions: [Old boundary.]\n';
+    writeFileSync(file, oldYaml);
+    const oldReview = runOk('1', 'read', '-ft', '-d', dir).stdout;
+    assert.match(oldReview, /Old embedded annotation/);
+    assert.match(oldReview, /AC-01: manual/);
+    assert.match(oldReview, /Old boundary/);
+    const overlap = run('check-patch', '-d', dir, '--json');
+    assert.equal(overlap.status, 1);
+    assert.deepEqual(JSON.parse(overlap.stdout).finishedOverlaps, [{ specId: '001-order', status: 'finished', files: ['src.txt'] }]);
+
+    const invalid = [
+      ['version: [', /Invalid YAML file tree .*file-tree\.yaml/],
+      [valid.replace('modify', 'move'), /operation for src\.txt must be add, modify, or delete/],
+      [valid + '    context: [one, two]\n', /context must be a non-empty string/],
+      [valid + '  - path: src.txt\n    operation: delete\n', /Duplicate file path: src\.txt/],
+      [valid.replace('src.txt', '../src.txt'), /repository-relative file path/],
+      [valid + 'coverage:\n  AC-99:\n    verification: [manual]\n', /coverage\.AC-99 is not declared in spec\.md/],
+    ];
+    for (const [yaml, expected] of invalid) {
+      writeFileSync(file, yaml);
+      const review = run('1', 'read', '-ft', '-d', dir);
+      assert.equal(review.status, 1);
+      assert.match(review.stderr, expected);
+      assert.equal(review.stdout, '');
+    }
+    const patch = run('check-patch', '-d', dir, '--json');
+    assert.equal(patch.status, 1);
+    assert.match(patch.stderr, /Invalid YAML file tree .*file-tree\.yaml/);
   });
 });
 
@@ -664,8 +797,8 @@ describe('myspec read and inspection', () => {
     const unknownPt = run('99', 'ler', '-d', dir);
     assert.equal(unknownPt.status, 2);
     assert.match(unknownPt.stderr, /Nenhuma pasta de spec com o número 099/);
-    assert.match(run('read', '1', '-d', dir).stderr, /Usage: myspec <spec> read \[--file-tree \| -ft\]/);
-    assert.match(run('ler', '1', '-d', dir).stderr, /Uso: myspec <spec> ler \[--file-tree \| -ft\]/);
+    assert.match(run('read', '1', '-d', dir).stderr, /Usage: myspec <spec> read \[--file-tree \| -ft \| --file-tree-yaml \| -fty\]/);
+    assert.match(run('ler', '1', '-d', dir).stderr, /Uso: myspec <spec> ler \[--file-tree \| -ft \| --file-tree-yaml \| -fty\]/);
   });
 
   it('reads current spec and file-tree content or just the localized history sections', () => {

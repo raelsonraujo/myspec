@@ -7,7 +7,7 @@ description: Revisa a implementação de uma especificação em minhas-specs/spe
 
 Avalie a implementação de uma spec ativa contra seu contrato explícito, regras aprovadas e métricas determinísticas, sem ampliar o escopo.
 
-> **Avaliação em contexto limpo:** Sempre que a plataforma oferecer subagentes ou sessões isoladas, execute esta inspeção em um contexto limpo baseado em `spec.md`, `arvore-de-arquivos.md`, regras aprovadas, `git diff` e saída do `myspec gate`, em vez da memória do chat de implementação.
+> **Avaliação em contexto limpo:** Sempre que a plataforma oferecer subagentes ou sessões isoladas, execute esta inspeção em um contexto limpo baseado em `spec.md`, plano de árvore de arquivos, regras aprovadas, `git diff` e saída do `myspec gate`, em vez da memória do chat de implementação.
 
 > **Comandos da CLI:** cada comando tem dois nomes válidos: o em inglês responde em inglês, e o em português responde em português. `gate` ou `portao`, `finish` ou `finalizar`, `activate` ou `ativar`, `approve` ou `aprovar`, `check-patch` ou `conferir-correcao`, `read` ou `ler`, `inspection` ou `inspecao`, `rule` ou `regra`, `metric` ou `metrica`.
 
@@ -23,10 +23,10 @@ Avalie a implementação de uma spec ativa contra seu contrato explícito, regra
 
 ## Fluxo
 
-1. Leia a spec (`myspec <id-spec> ler`; use `myspec <id-spec> ler -s` para só a seção de smoke), `arvore-de-arquivos.md` (quando existir), `minhas-specs/metricas/` (quando existir, via `myspec metrica -f`) e a inspeção mais recente (se houver, via `myspec <id-spec> inspecao`; use `myspec <id-spec> inspecao -s` quando precisar só do veredito).
+1. Leia a spec (`myspec <id-spec> ler`; use `myspec <id-spec> ler -s` para só a seção de smoke), a árvore de arquivos (quando existir, via `myspec <id-spec> ler -ft`), `minhas-specs/metricas/` (quando existir, via `myspec metrica -f`) e a inspeção mais recente (se houver, via `myspec <id-spec> inspecao`; use `myspec <id-spec> inspecao -s` quando precisar só do veredito).
 2. Execute **`myspec <id-spec> gate`** (avaliação determinística), completo, sem `--skip-run` nem `--skip-build`, e com o código commitado: o `myspec finish` só aceita o resultado do portão mais recente da spec, aprovado e no mesmo commit da inspeção.
    - Executa qualquer contrato de verificação aprovado em `orientacoes-gerais/`, `praticas-de-codigo/` e `arquitetura/` (`"kind": "verify"`) e cada contrato de métrica aprovado em `metricas/*.md` (`"kind": "metric"`) uma única vez, eliminando repetições compartilhadas.
-   - Lê relatórios estruturados (`cobertura`, `sarif`, `trx`, `stryker`, `json`), isola código alterado via `commitBase` / `arvore-de-arquivos.md`, julga os `gates` declarados e verifica **desvio da árvore** (edições não planejadas ou arquivos intocados).
+   - Lê relatórios estruturados (`cobertura`, `sarif`, `trx`, `stryker`, `json`), isola código alterado via `commitBase` e os caminhos planejados, julga os `gates` declarados e verifica **desvio da árvore** (edições não planejadas ou arquivos intocados).
    - Para métricas aprovadas cujo formato o `myspec gate` não interprete automaticamente (como benchmarks comparados por máquina), execute o comando documentado e leia o resultado diretamente. Nunca invente, estime, instale ou substitua ferramentas; registre métricas indisponíveis/não aprovadas como `Não medida: <motivo>` e sugira `{{skill:myspec-configurar}}`.
    - Não atualize `minhas-specs/relatorios/relatorio-de-qualidade.md`; esse relatório pertence a `{{skill:myspec-quantificar}}`.
 3. Verifique cada critério BDD (`CA-NN`) de `spec.md` com evidência concreta de teste ou verificação cobrindo `Dado / Quando / Então / E` (`myspec <id-spec> criterio` lista os IDs e títulos para a tabela; `myspec <id-spec> criterio <N>` relê um critério):

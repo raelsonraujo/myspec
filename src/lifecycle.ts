@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve } from 'node:path';
-import { LANGUAGES, type LanguageId, type WorkspaceLayout } from './languages.js';
+import { parseYamlFileTree } from './file-tree.js';
+import { fileTreeNames, LANGUAGES, type LanguageId, type WorkspaceLayout } from './languages.js';
 import { findManifest } from './manifest.js';
 import { readGateResult } from './command-log.js';
 import { messages, type MessageLanguage, type Messages } from './messages.js';
@@ -83,21 +84,20 @@ export function normalizeRepoPath(path: string): string {
  */
 export function gitChangedFiles(root: string, baseCommit?: string | null): string[] {
   const files = new Set<string>();
-  const addLines = (output: string | undefined) => {
+  const addPaths = (output: string | undefined) => {
     if (!output) return;
-    for (const raw of output.split(/\r?\n/)) {
-      const line = raw.trim();
-      if (line) files.add(normalizeRepoPath(line));
+    for (const path of output.split('\0')) {
+      if (path) files.add(normalizeRepoPath(path));
     }
   };
 
   if (baseCommit) {
-    addLines(gitExec(root, ['diff', '--name-only', baseCommit]));
+    addPaths(gitExec(root, ['diff', '--name-only', '-z', baseCommit], true));
   } else {
-    addLines(gitExec(root, ['diff', '--name-only', 'HEAD']));
-    addLines(gitExec(root, ['diff', '--name-only', '--cached']));
+    addPaths(gitExec(root, ['diff', '--name-only', '-z', 'HEAD'], true));
+    addPaths(gitExec(root, ['diff', '--name-only', '-z', '--cached'], true));
   }
-  addLines(gitExec(root, ['ls-files', '--others', '--exclude-standard']));
+  addPaths(gitExec(root, ['ls-files', '-z', '--others', '--exclude-standard'], true));
   return [...files].sort();
 }
 
@@ -249,6 +249,43 @@ export function resolveSpecFile(
     path: `${ws.layout.dir}/${ws.layout.specs}/${specId}/${fileName}`,
     absolute: join(ws.workspaceDir, ws.layout.specs, specId, fileName),
   };
+}
+
+/** Finds the canonical YAML, its short extension, or legacy Markdown when YAML is optional. */
+export function resolveSpecFileTree(ws: WorkspaceContext, input: string, t: Messages = messages(), requireYaml = false) {
+  const [yaml, yml, markdown] = fileTreeNames(ws.layout);
+  const primary = resolveSpecFile(ws, input, yaml, t);
+  for (const [file, legacy] of [[primary, false], [resolveSpecFile(ws, primary.specId, yml, t), false],
+    [resolveSpecFile(ws, primary.specId, markdown, t), true]] as const) {
+    if (legacy && requireYaml) break;
+    if (existsSync(file.absolute)) return { ...file, legacy, exists: true };
+  }
+  if (requireYaml) throw new UsageError(t.fileTreeYamlNotFound(primary.specId));
+  return { ...primary, legacy: false, exists: false };
+}
+
+type SpecFileTree = ReturnType<typeof resolveSpecFileTree>;
+
+export function readYamlFileTree(ws: WorkspaceContext, file: SpecFileTree, t: Messages) {
+  try {
+    const tree = parseYamlFileTree(readFileSync(file.absolute, 'utf8'));
+    const spec = resolveSpecFile(ws, file.specId, 'spec.md', t);
+    if (Object.keys(tree.coverage).length && existsSync(spec.absolute)) {
+      const ids = new Set(parseSpecCriteria(readFileSync(spec.absolute, 'utf8')));
+      const unknown = Object.keys(tree.coverage).find((id) => !ids.has(id));
+      if (unknown) throw new Error(`coverage.${unknown} is not declared in spec.md`);
+    }
+    return tree;
+  } catch (error) {
+    throw new Error(t.invalidFileTree(file.path, error instanceof Error ? error.message : String(error)));
+  }
+}
+
+export function readPlannedPaths(
+  ws: WorkspaceContext, file: SpecFileTree, t: Messages, onAmbiguousRoot?: (label: string) => void,
+): string[] {
+  if (file.legacy) return parseFileTreePaths(readFileSync(file.absolute, 'utf8'), ws.root, onAmbiguousRoot);
+  return readYamlFileTree(ws, file, t).files.map(({ path }) => path).sort();
 }
 
 /** Extracts stable BDD acceptance criterion IDs (`AC-01`, `CA-01`, etc.) from `spec.md`. */
@@ -708,9 +745,9 @@ export function checkPatch(options: CheckPatchOptions): CheckPatchResult {
       const id = entry[format.id] as string;
       const status = entry[format.status] as string;
       if (status !== finished && status !== proposed) continue;
-      const treeFile = join(ws.workspaceDir, ws.layout.specs, id, ws.layout.fileTree);
-      if (!existsSync(treeFile)) continue;
-      const planned = parseFileTreePaths(readFileSync(treeFile, 'utf8'), ws.root);
+      const treeFile = resolveSpecFileTree(ws, id, t);
+      if (!treeFile.exists) continue;
+      const planned = readPlannedPaths(ws, treeFile, t);
       const overlap = planned.filter((file) => changedSet.has(file));
       if (overlap.length > 0) {
         (status === finished ? finishedOverlaps : proposedOverlaps).push({ specId: id, status, files: overlap });

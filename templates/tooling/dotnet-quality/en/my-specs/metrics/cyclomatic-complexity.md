@@ -31,7 +31,7 @@ Cyclomatic complexity of each developer-controlled method, summarized by class a
 - Result path: `my-specs/measurement/coverage/report/Cobertura.xml`; `my-specs/measurement/coverage/report/index.html`
 - Scope: every non-test assembly instrumented by at least one test project in `{{solution}}`
 - Exclusions: test assemblies `[*.Tests]*` and `[*.xUnit.*]*`; `**/bin/**`, `**/obj/**`, `**/Migrations/**`, `**/*.g.cs`, `**/*.Designer.cs`, `**/*.generated.cs`, `**/AssemblyInfo.cs` (see `my-specs/measurement/coverlet.runsettings`)
-- Changed-code isolation: filter the merged Cobertura report by the production paths listed in `my-specs/specs/<spec-name>/file-tree.md`, and report affected-project totals alongside the changed-file values
+- Changed-code isolation: filter the merged Cobertura report by the production paths listed in the spec's file tree (`myspec <id> read -ft`), and report affected-project totals alongside the changed-file values
 - Reported values: highest cyclomatic complexity among methods (with the member) and the number of methods above 15
 
 ## Gates

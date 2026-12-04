@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { LANGUAGES, type LanguageId, type WorkspaceLayout } from './languages.js';
+import { fileTreeNames, LANGUAGES, type LanguageId, type WorkspaceLayout } from './languages.js';
 import { manifestPath } from './manifest.js';
 import { parseSpecManifest, translateSpecManifest } from './spec-manifest.js';
 import { isPristineWorkspaceReadme, listFiles, readWorkspaceReadme } from './templates.js';
@@ -126,9 +126,11 @@ export function migrateWorkspace(root: string, from: LanguageId, to: LanguageId)
 
   const specsDir = join(root, target.dir, target.specs);
   const specs = existsSync(specsDir) ? readdirSync(specsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()) : [];
+  const targetTrees = fileTreeNames(target);
   for (const spec of specs) {
     const specPath = inWorkspace(`${target.specs}/${spec.name}`);
-    move(`${specPath}/${source.fileTree}`, `${specPath}/${target.fileTree}`);
+    fileTreeNames(source).forEach((name, index) => move(`${specPath}/${name}`, `${specPath}/${targetTrees[index]}`));
+    move(`${specPath}/${source.fileTreeAnnotations}`, `${specPath}/${target.fileTreeAnnotations}`);
     move(`${specPath}/${source.inspections}`, `${specPath}/${target.inspections}`);
     const inspectionsPath = `${specPath}/${target.inspections}`;
     if (!existsSync(join(root, inspectionsPath))) continue;

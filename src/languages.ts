@@ -2,6 +2,10 @@ import { UsageError } from './providers.js';
 
 export type LanguageId = 'en' | 'pt';
 
+export function fileTreeNames(layout: WorkspaceLayout): [string, string, string] {
+  return [layout.fileTree, layout.fileTree.replace(/\.yaml$/, '.yml'), layout.legacyFileTree];
+}
+
 export interface SpecManifestLayout {
   fileName: string;
   version: string;
@@ -36,8 +40,10 @@ export interface WorkspaceLayout {
   /** File names inside `reports`. */
   qualityReport: string;
   complianceReport: string;
-  /** Inside each spec folder. */
+  /** Canonical YAML name inside each spec folder. */
   fileTree: string;
+  fileTreeAnnotations: string;
+  legacyFileTree: string;
   inspections: string;
   /** Prefix of `<inspections>/<inspection>NNN.md`. */
   inspection: string;
@@ -86,7 +92,9 @@ export const LANGUAGES: Record<LanguageId, Language> = {
       reports: 'reports',
       qualityReport: 'quality-report.md',
       complianceReport: 'compliance-report.md',
-      fileTree: 'file-tree.md',
+      fileTree: 'file-tree.yaml',
+      fileTreeAnnotations: 'file-tree-annotations.md',
+      legacyFileTree: 'file-tree.md',
       inspections: 'inspections',
       inspection: 'inspection-',
       labels: {
@@ -125,7 +133,9 @@ export const LANGUAGES: Record<LanguageId, Language> = {
       reports: 'relatorios',
       qualityReport: 'relatorio-de-qualidade.md',
       complianceReport: 'relatorio-de-conformidade.md',
-      fileTree: 'arvore-de-arquivos.md',
+      fileTree: 'arvore-de-arquivos.yaml',
+      fileTreeAnnotations: 'anotacoes-da-arvore-de-arquivos.md',
+      legacyFileTree: 'arvore-de-arquivos.md',
       inspections: 'inspecoes',
       inspection: 'inspecao-',
       labels: {

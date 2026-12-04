@@ -222,6 +222,10 @@ describe('myspec install', () => {
     mkdirSync(join(dir, 'my-specs/specs/001-cancel/inspections'), { recursive: true });
     writeFileSync(join(dir, 'my-specs/specs/001-cancel/spec.md'), '# Cancel\n');
     writeFileSync(join(dir, 'my-specs/specs/001-cancel/file-tree.md'), 'Status: Proposed\n');
+    const authoredTree = '# Keep this comment.\r\nversion: 1\r\nfiles: []\r\n';
+    const annotations = '# File Tree Annotations\r\n\r\n## Structural Decisions\r\n\r\n- Keep the public interface.\r\n';
+    writeFileSync(join(dir, 'my-specs/specs/001-cancel/file-tree.yaml'), authoredTree);
+    writeFileSync(join(dir, 'my-specs/specs/001-cancel/file-tree-annotations.md'), annotations);
     writeFileSync(join(dir, 'my-specs/specs/001-cancel/inspections/inspection-001.md'), '# Inspection 001\n');
     writeFileSync(join(dir, 'my-specs/quality-report.md'), '# Report\n');
     writeFileSync(join(dir, 'my-specs/compliance-report.md'), '# Compliance evidence\n');
@@ -236,6 +240,8 @@ describe('myspec install', () => {
     );
     assert.equal(read(dir, 'minhas-specs/specs/001-cancel/spec.md'), '# Cancel\n');
     assert.equal(read(dir, 'minhas-specs/specs/001-cancel/arvore-de-arquivos.md'), 'Status: Proposto\n');
+    assert.equal(read(dir, 'minhas-specs/specs/001-cancel/arvore-de-arquivos.yaml'), authoredTree);
+    assert.equal(read(dir, 'minhas-specs/specs/001-cancel/anotacoes-da-arvore-de-arquivos.md'), annotations);
     assert.ok(existsSync(join(dir, 'minhas-specs/specs/001-cancel/inspecoes/inspecao-001.md')));
     // Reports written at the workspace root by earlier versions move into the reports folder.
     assert.ok(existsSync(join(dir, 'minhas-specs/relatorios/relatorio-de-qualidade.md')));
@@ -254,6 +260,8 @@ describe('myspec install', () => {
 
     installOk(dir, '-l', 'en');
     assert.ok(!existsSync(join(dir, 'minhas-specs')));
+    assert.equal(read(dir, 'my-specs/specs/001-cancel/file-tree.yaml'), authoredTree);
+    assert.equal(read(dir, 'my-specs/specs/001-cancel/file-tree-annotations.md'), annotations);
     assert.equal(read(dir, 'my-specs/coding-practices/rule.md'), approved);
     assert.equal(read(dir, 'my-specs/metrics/coverage.md'), approved);
     // The reports folder and its files take the names of the new language.
@@ -937,8 +945,8 @@ describe('skill templates', () => {
 
   it('keeps Git identity out of spec documents', () => {
     const specAssets = {
-      en: { 'myspec-prescribe': 'spec-template.md', 'myspec-implement': 'file-tree-template.md', 'myspec-inspect': 'inspection-template.md' },
-      pt: { 'myspec-prescrever': 'modelo-de-spec.md', 'myspec-implementar': 'modelo-de-arvore-de-arquivos.md', 'myspec-inspecionar': 'modelo-de-inspecao.md' },
+      en: { 'myspec-prescribe': 'spec-template.md', 'myspec-implement': 'file-tree-template.yaml', 'myspec-inspect': 'inspection-template.md' },
+      pt: { 'myspec-prescrever': 'modelo-de-spec.md', 'myspec-implementar': 'modelo-de-arvore-de-arquivos.yaml', 'myspec-inspecionar': 'modelo-de-inspecao.md' },
     };
     for (const [language, assets] of Object.entries(specAssets)) {
       for (const skill of listSkills(language).filter((skill) => skill.name in assets)) {
@@ -947,10 +955,11 @@ describe('skill templates', () => {
         assert.doesNotMatch(readFileSync(join(skill.dir, 'SKILL.md'), 'utf8'), /git config/, `${language}: ${skill.name}/SKILL.md`);
       }
     }
-    const ptTree = read(join(TEMPLATES, 'skills/pt/myspec-implementar/assets'), 'modelo-de-arvore-de-arquivos.md');
-    const enTree = read(join(TEMPLATES, 'skills/en/myspec-implement/assets'), 'file-tree-template.md');
-    assert.doesNotMatch(ptTree, /^Status:|^## Histórico de revisões$/m);
-    assert.doesNotMatch(enTree, /^Status:|^## Revision History$/m);
+    const ptTree = read(join(TEMPLATES, 'skills/pt/myspec-implementar/assets'), 'modelo-de-arvore-de-arquivos.yaml');
+    const enTree = read(join(TEMPLATES, 'skills/en/myspec-implement/assets'), 'file-tree-template.yaml');
+    for (const content of [ptTree, enTree]) {
+      assert.doesNotMatch(content, /^(?:author|approver|status|revisionHistory):/im);
+    }
   });
 
   it('keeps spec templates lean and keeps C# type-per-file rules out of core skills', () => {

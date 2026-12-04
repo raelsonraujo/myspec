@@ -154,6 +154,9 @@ const en = {
 
   // open
   fileTreeNotFound: (path: string) => `File tree not found: ${path}`,
+  fileTreeYamlNotFound: (specId: string) => `YAML file tree not found for spec "${specId}".`,
+  fileTreeYamlUnavailable: () => 'Use --file-tree-yaml (-fty) with open or read.',
+  invalidFileTree: (path: string, detail: string) => `Invalid YAML file tree ${path}: ${detail}`,
   editorFailed: (path: string, editor: string) =>
     `Could not open ${path} with \`${editor}\`. Make sure the VS Code \`code\` command is on PATH, or set MYSPEC_EDITOR.`,
   opened: (path: string) => `Opened ${path}`,
@@ -336,6 +339,9 @@ const pt: Messages = {
   statusLabel: (status) => STATUS_PT[status] ?? status,
 
   fileTreeNotFound: (path) => `Árvore de arquivos não encontrada: ${path}`,
+  fileTreeYamlNotFound: (specId) => `Árvore de arquivos YAML não encontrada para a spec "${specId}".`,
+  fileTreeYamlUnavailable: () => 'Use --file-tree-yaml (-fty) com abrir ou ler.',
+  invalidFileTree: (path, detail) => `Árvore de arquivos YAML inválida em ${path}: ${detail}`,
   editorFailed: (path, editor) =>
     `Não foi possível abrir ${path} com \`${editor}\`. Confira se o comando \`code\` do VS Code está no PATH, ou defina MYSPEC_EDITOR.`,
   opened: (path) => `Aberto: ${path}`,

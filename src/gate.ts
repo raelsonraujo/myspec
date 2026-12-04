@@ -8,9 +8,10 @@ import {
   gitHead,
   isMyspecManagedFile,
   normalizeRepoPath,
-  parseFileTreePaths,
   parseSpecCriteria,
+  readPlannedPaths,
   readSpecManifest,
+  resolveSpecFileTree,
   resolveSpecId,
   resolveWorkspace,
   type WorkspaceContext,
@@ -650,10 +651,10 @@ export function runGate(options: GateOptions): GateReport {
       changedFiles = gitChangedFiles(ws.root, baseCommit).filter((file) => !isMyspecManagedFile(ws, file));
     }
 
-    const treeRel = `${ws.layout.dir}/${ws.layout.specs}/${specId}/${ws.layout.fileTree}`;
-    const treeAbs = join(ws.root, treeRel);
-    if (existsSync(treeAbs)) {
-      const planned = parseFileTreePaths(readFileSync(treeAbs, 'utf8'), ws.root, (label) => {
+    const tree = resolveSpecFileTree(ws, specId, t);
+    if (tree.exists) {
+      const treeRel = tree.path;
+      const planned = readPlannedPaths(ws, tree, t, (label) => {
         attentionItems.push(t.ambiguousFileTreeRoot(treeRel, label));
       });
       if (comparable) {

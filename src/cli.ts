@@ -26,7 +26,9 @@ const toolingList = () =>
     .map((template) => `  ${template.id.padEnd(19)}${template.description.en}`)
     .join('\n') || '  (none)';
 
-const READ_OPTIONS = '[--file-tree | -ft] [--smoke | -s | --historico | -h] [-d <dir>]';
+const FILE_TREE_OPTIONS = '[--file-tree | -ft | --file-tree-yaml | -fty]';
+const OPEN_OPTIONS = `${FILE_TREE_OPTIONS} [-d <dir>]`;
+const READ_OPTIONS = `${FILE_TREE_OPTIONS} [--smoke | -s | --historico | -h] [-d <dir>]`;
 const INSPECTION_OPTIONS = '[--status | -s | --findings | -f | --historico | -h] [-d <dir>]';
 const CONTRACT_OPTIONS = '[<name> | --full | -f] [--historico | -h] [-d <dir>]';
 const LIST_OPTIONS = '[--filter <status,...> | -f <status,...>] [-d <dir>]';
@@ -41,7 +43,7 @@ Usage:
   myspec [<spec>] gate [--project] [--skip-run] [--skip-build] [--json] [-d <dir>]
   myspec <spec> finish [--inspection <NNN>] [--force] [-d <dir>]
   myspec check-patch [--limit <N>] [--base <ref>] [--json] [-d <dir>]
-  myspec <spec> open [--file-tree | -ft] [-d <dir>]
+  myspec <spec> open ${OPEN_OPTIONS}
   myspec <spec> criteria [<N>] [-d <dir>]
   myspec <spec> read ${READ_OPTIONS}
   myspec <spec> inspection ${INSPECTION_OPTIONS}
@@ -91,6 +93,8 @@ Workflow options:
   --base             Base git ref for \`check-patch\`
   --json             Output machine-readable JSON for \`gate\` or \`check-patch\`
   -ft, --file-tree   In \`open\` or \`read\`, select the spec's file tree instead of spec.md
+  -fty, --file-tree-yaml
+                     In \`open\` or \`read\`, select only the YAML file tree
                      (\`open\` runs \`code\`; set MYSPEC_EDITOR to use another editor command)
   <N>                In \`criteria\`, the exact criterion number to show in full (5, 05, or AC-05)
   -s, --smoke        In \`read\`, print only the smoke section of spec.md
@@ -121,7 +125,7 @@ Examples:
   myspec 1 finish
   myspec check-patch
   myspec 1 open
-  myspec 1 open -ft
+  myspec 1 open -fty
   myspec 1 criteria
   myspec 1 criteria 5
   myspec 1 read
@@ -192,6 +196,7 @@ function commandOf(word: string | undefined): string | undefined {
 /** Short flags rewritten before `parseArgs` (`-ft` would split into `-f -t`; `-s` and `-f` are shared across commands). */
 const FLAG_ALIASES: Record<string, string> = {
   '-ft': '--file-tree',
+  '-fty': '--file-tree-yaml',
   '-s': '--_short-s',
   '-f': '--_short-f',
 };
@@ -212,6 +217,7 @@ const OPTIONS = {
   base: { type: 'string' },
   json: { type: 'boolean' },
   'file-tree': { type: 'boolean' },
+  'file-tree-yaml': { type: 'boolean' },
   smoke: { type: 'boolean' },
   status: { type: 'boolean' },
   findings: { type: 'boolean' },
@@ -261,6 +267,12 @@ async function main(argv: string[]): Promise<number> {
   if (values.filter !== undefined && command !== 'list') throw new UsageError(`Option --filter is unavailable for "${typedCommand}".`);
   const historyOnly = Boolean(values.historico || (supportsHistory && values.help));
 
+  // A Portuguese command name makes the command answer in Portuguese.
+  const language: MessageLanguage = COMMAND_ALIASES[typedCommand.toLowerCase()] ? 'pt' : 'en';
+  const t = messages(language);
+  const fileTreeYaml = values['file-tree-yaml'];
+  if (fileTreeYaml && command !== 'read' && command !== 'open') throw new UsageError(t.fileTreeYamlUnavailable());
+
   const root = resolve(values.dir ?? process.cwd());
 
   if (command === 'install') {
@@ -280,9 +292,6 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
 
-  // A Portuguese command name makes the command answer in Portuguese.
-  const language: MessageLanguage = COMMAND_ALIASES[typedCommand.toLowerCase()] ? 'pt' : 'en';
-  const t = messages(language);
   const usage = (options: string) => new UsageError(t.usage(`myspec ${typedCommand} ${options}`));
   const specUsage = (options: string) => new UsageError(t.usage(`myspec <spec> ${typedCommand} ${options}`));
 
@@ -373,8 +382,9 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command === 'open') {
-    if (!spec || rest.length > 0) throw specUsage('[--file-tree | -ft] [-d <dir>]');
-    const result = openSpec({ root, specId: spec, fileTree: values['file-tree'], language });
+    const fileTree = values['file-tree'];
+    if (!spec || rest.length > 0 || (fileTree && fileTreeYaml)) throw specUsage(OPEN_OPTIONS);
+    const result = openSpec({ root, specId: spec, fileTree, fileTreeYaml, language });
     console.log(t.opened(result.path));
     return 0;
   }
@@ -390,9 +400,13 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'read') {
     const smoke = Boolean(values.smoke || values['_short-s']);
     const fileTree = values['file-tree'];
-    if (!spec || rest.length > 0 || (smoke && (fileTree || historyOnly))) throw specUsage(READ_OPTIONS);
-    const { content } = readSpec({ root, specId: spec, smoke, fileTree, historyOnly, language });
-    if (content || !historyOnly) process.stdout.write(content.endsWith('\n') ? content : `${content}\n`);
+    if (
+      !spec || rest.length > 0 || (smoke && (fileTree || historyOnly)) ||
+      (fileTreeYaml && (fileTree || smoke || historyOnly))
+    ) throw specUsage(READ_OPTIONS);
+    const { content } = readSpec({ root, specId: spec, smoke, fileTree, fileTreeYaml, historyOnly, language });
+    if (fileTreeYaml) process.stdout.write(content);
+    else if (content || !historyOnly) process.stdout.write(content.endsWith('\n') ? content : `${content}\n`);
     return 0;
   }
 

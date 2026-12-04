@@ -7,7 +7,7 @@ description: Review an implemented specification under my-specs/specs for confor
 
 Evaluate an active spec implementation against its explicit contract, approved rules, and deterministic metrics without expanding scope.
 
-> **Fresh-context evaluation:** Whenever your platform supports subagents or clean sessions, run this inspection in a fresh context anchored on `spec.md`, `file-tree.md`, approved rules, `git diff`, and `myspec gate` output rather than implementation chat memory.
+> **Fresh-context evaluation:** Whenever your platform supports subagents or clean sessions, run this inspection in a fresh context anchored on `spec.md`, the file-tree blueprint, approved rules, `git diff`, and `myspec gate` output rather than implementation chat memory.
 
 ## Guidance & Lifecycle Gates
 
@@ -21,10 +21,10 @@ Evaluate an active spec implementation against its explicit contract, approved r
 
 ## Workflow
 
-1. Read the spec (`myspec <spec-id> read`; use `myspec <spec-id> read -s` for just the smoke section), `file-tree.md` (when present), `my-specs/metrics/` (when present, via `myspec metric -f`), and the latest inspection (if any, via `myspec <spec-id> inspection`; use `myspec <spec-id> inspection -s` when only its verdict is needed).
+1. Read the spec (`myspec <spec-id> read`; use `myspec <spec-id> read -s` for just the smoke section), the file tree (when present, via `myspec <spec-id> read -ft`), `my-specs/metrics/` (when present, via `myspec metric -f`), and the latest inspection (if any, via `myspec <spec-id> inspection`; use `myspec <spec-id> inspection -s` when only its verdict is needed).
 2. Run **`myspec <spec-id> gate`** (deterministic evaluation) in full, without `--skip-run` or `--skip-build`, with the code committed: `myspec finish` only accepts the spec's latest gate result when it passed on the inspected commit.
    - Executes any approved verification contract under `general-guidelines/`, `coding-practices/`, and `architecture/` (`"kind": "verify"`) and each approved `metrics/*.md` contract (`"kind": "metric"`) once, deduplicating shared runs.
-   - Parses structured reports (`cobertura`, `sarif`, `trx`, `stryker`, `json`), isolates changed code via `baseCommit` / `file-tree.md`, evaluates declared `gates`, and checks **file-tree drift** (unplanned/untouched edits).
+   - Parses structured reports (`cobertura`, `sarif`, `trx`, `stryker`, `json`), isolates changed code via `baseCommit` and planned paths, evaluates declared `gates`, and checks **file-tree drift** (unplanned/untouched edits).
    - For any approved metric whose output format `myspec gate` cannot parse automatically (for example, benchmarks with machine-compared budgets), run its exact documented command and read its result path directly. Never invent, estimate, install, or substitute tools; record unavailable/unapproved metrics as `Not measured: <reason>` and suggest `{{skill:myspec-setup}}`.
    - Do not update `my-specs/reports/quality-report.md` (that belongs to `{{skill:myspec-quantify}}`).
 3. Verify every BDD acceptance criterion (`AC-NN`) in `spec.md` against concrete test or verification evidence covering its `Given / When / Then / And` outcomes (`myspec <spec-id> criteria` lists the IDs and titles for the table; `myspec <spec-id> criteria <N>` re-reads one criterion):

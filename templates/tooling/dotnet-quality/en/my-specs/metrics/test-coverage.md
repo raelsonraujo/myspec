@@ -38,7 +38,7 @@ Share of production lines and branches executed by the tests, per file, class, a
   - HTML: `my-specs/measurement/coverage/report/index.html`
 - Scope: every non-test assembly instrumented by at least one test project in `{{solution}}`, measured by every test project in `{{solution}}`
 - Exclusions: test assemblies `[*.Tests]*` and `[*.xUnit.*]*`; `**/bin/**`, `**/obj/**`, `**/Migrations/**`, `**/*.g.cs`, `**/*.Designer.cs`, `**/*.generated.cs`, `**/AssemblyInfo.cs` (see `my-specs/measurement/coverlet.runsettings`)
-- Changed-code isolation: filter the merged Cobertura report by the production paths listed in `my-specs/specs/<spec-name>/file-tree.md`, and report affected-project totals alongside the changed-file values
+- Changed-code isolation: filter the merged Cobertura report by the production paths listed in the spec's file tree (`myspec <id> read -ft`), and report affected-project totals alongside the changed-file values
 - Reported values: line coverage and branch coverage, with percentage and covered over total
 
 ## Gates

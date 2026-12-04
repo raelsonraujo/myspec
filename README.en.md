@@ -6,17 +6,17 @@ A spec-driven development (SDD) CLI for coding agents (Codex, Claude Code, and G
 
 ## Installation
 
-You need Node.js 20 or later. Download the 0.8.1 package and run the commands below from the folder where you saved it. [Download myspec-0.8.1.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.1/myspec-0.8.1.tgz)
+You need Node.js 20 or later. Download the 0.9.0 package and run the commands below from the folder where you saved it. [Download myspec-0.9.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.9.0/myspec-0.9.0.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.8.1.tgz
+npm install -g --ignore-scripts ./myspec-0.9.0.tgz
 myspec --version
 ```
 
 To check the file's origin and integrity before installing, use the [GitHub CLI](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.8.1 ./myspec-0.8.1.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.9.0 ./myspec-0.9.0.tgz --repo raelsonraujo/myspec
 ```
 
 ## Setting up a repository: `myspec install`
@@ -62,6 +62,12 @@ And installs these skills:
 Invoke a skill with `$myspec-setup` in Codex or `/myspec-setup` in Claude Code and Gemini. After installing, start with the setup skill, then prescribe your first spec.
 
 After upgrading the CLI, run `myspec install` in each repository to refresh the skills and the default workspace README. The update preserves specs, contract documents, and customized READMEs. Without `-p` or `-l`, the command reuses the installed values. Providers accumulate, and switching the language renames the workspace to the new language. With `-t dotnet-quality`, the CLI also generates .NET measurement scripts (coverage, complexity, CRAP, coupling, dependency conformance, and performance), proposed metrics and rules, and a README with commands to install the dependencies.
+
+## Writing the file tree by hand
+
+Save [the YAML template](templates/skills/en/myspec-implement/assets/file-tree-template.yaml) as `file-tree.yaml` beside `spec.md`. Each file gets a repository-relative `path`, an `operation` of `add`, `modify`, or `delete`, and an optional `context` field explaining the operation. Save longer explanations, responsibilities, acceptance-criteria coverage, and structural decisions in [`file-tree-annotations.md`](templates/skills/en/myspec-implement/assets/file-tree-annotations-template.md).
+
+Ask `myspec-implement` to implement your plan as written. Projects can require a developer-authored plan in an approved general guideline. Use `myspec <id> read -ft` to review the rendered tree with its annotations and `myspec <id> open -ft` to open the plan itself. Myspec looks for `file-tree.yaml`, then `file-tree.yml`, then the legacy `file-tree.md`.
 
 ## Commands
 
@@ -125,11 +131,12 @@ Tells whether the current Git changes can go ahead as a patch: at most 5 files (
 
 ### `myspec <spec> open` (`abre` or `abrir`)
 
-Opens the spec's `spec.md` in VS Code. With `-ft` or `--file-tree`, it opens the spec's file tree instead. To use another editor, set `MYSPEC_EDITOR` (for example, `cursor` or `code -r`).
+Opens the spec's `spec.md` in VS Code. Use `--file-tree` (`-ft`) to open the spec's file tree or `--file-tree-yaml` (`-fty`) to open only its YAML file tree. To use another editor, set `MYSPEC_EDITOR` (for example, `cursor` or `code -r`).
 
 ```bash
 myspec 7 open
 myspec 7 open -ft
+myspec 7 open -fty
 ```
 
 ### `myspec <spec> criteria [<N>]` (`criterio` or `critério`)
@@ -145,13 +152,14 @@ The number must be exact: `5`, `05`, and `AC-05` all point to the same criterion
 
 ### `myspec <spec> read` (`ler`)
 
-Prints `spec.md` in the terminal. Use `--file-tree` (`-ft`) to print the file tree or `--smoke` (`-s`) to read only the spec's smoke section. Combine `-h` with `-ft` to read the file tree's revision history when it has one.
+Prints `spec.md` in the terminal. Use `--file-tree` (`-ft`) to render the file tree and its Markdown annotations, `--file-tree-yaml` (`-fty`) to print only the original YAML, or `--smoke` (`-s`) to read only the spec's smoke section. Combine `-h` with `-ft` to read revision history when the Markdown has one.
 
 ```bash
 myspec 1 read
 myspec 1 read -s
 myspec 1 read --historico
 myspec 1 read -ft
+myspec 1 read -fty
 myspec 1 read -ft -h
 ```
 

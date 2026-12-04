@@ -37,7 +37,7 @@ Proporção de linhas e de ramos de produção executados pelos testes, por arqu
   - HTML: `minhas-specs/medicao/cobertura/relatorio/index.html`
 - Escopo: todo assembly que não seja de teste e seja instrumentado pelos testes, medido por todos os projetos de testes de `{{solution}}`
 - Exclusões: assemblies de teste `[*.Tests]*` e `[*.xUnit.*]*`; `**/bin/**`, `**/obj/**`, `**/Migrations/**`, `**/*.g.cs`, `**/*.Designer.cs`, `**/*.generated.cs`, `**/AssemblyInfo.cs` (ver `minhas-specs/medicao/cobertura.runsettings`)
-- Isolamento de código alterado: filtre o Cobertura consolidado pelos caminhos de produção listados em `minhas-specs/specs/<nome-da-spec>/arvore-de-arquivos.md` e informe os totais dos projetos afetados ao lado dos valores dos arquivos alterados
+- Isolamento de código alterado: filtre o Cobertura consolidado pelos caminhos de produção listados na árvore de arquivos da spec (`myspec <id> ler -ft`) e informe os totais dos projetos afetados ao lado dos valores dos arquivos alterados
 - Valores registrados: cobertura de linhas e cobertura de ramos, com percentual e itens cobertos sobre o total
 
 ## Portões

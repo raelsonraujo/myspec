@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { formatYamlFileTree } from './file-tree.js';
 import { LANGUAGES } from './languages.js';
-import { readSpecManifest, resolveSpecFile, resolveWorkspace } from './lifecycle.js';
+import { readSpecManifest, readYamlFileTree, resolveSpecFile, resolveSpecFileTree, resolveWorkspace } from './lifecycle.js';
 import { messages, type MessageLanguage } from './messages.js';
 import { UsageError } from './providers.js';
 
@@ -149,6 +150,8 @@ export interface ReadSpecOptions {
   /** Return only the smoke section of `spec.md`. */
   smoke?: boolean;
   fileTree?: boolean;
+  /** Return the original YAML without rendering the tree or reading annotations. */
+  fileTreeYaml?: boolean;
   historyOnly?: boolean;
   language?: MessageLanguage;
 }
@@ -164,10 +167,25 @@ export interface ReadSpecResult {
 export function readSpec(options: ReadSpecOptions): ReadSpecResult {
   const t = messages(options.language);
   const ws = resolveWorkspace(options.root, t);
-  const fileName = options.fileTree ? ws.layout.fileTree : 'spec.md';
-  const { specId, path, absolute } = resolveSpecFile(ws, options.specId, fileName, t);
+  if (options.fileTree || options.fileTreeYaml) {
+    const tree = resolveSpecFileTree(ws, options.specId, t, options.fileTreeYaml);
+    const { specId, path } = tree;
+    if (options.fileTreeYaml) return { specId, path, content: readFileSync(tree.absolute, 'utf8') };
+    if (!tree.exists) throw new UsageError(t.fileTreeNotFound(tree.path));
+    if (tree.legacy) {
+      return { specId, path, content: selectDocumentContent(readFileSync(tree.absolute, 'utf8'), options.historyOnly) };
+    }
+    const { absolute } = resolveSpecFile(ws, specId, ws.layout.fileTreeAnnotations, t);
+    const annotations = existsSync(absolute)
+      ? selectDocumentContent(readFileSync(absolute, 'utf8'), options.historyOnly)
+      : undefined;
+    if (options.historyOnly) return { specId, path, content: annotations ?? '' };
+    const content = formatYamlFileTree(readYamlFileTree(ws, tree, t), options.language === 'pt', annotations);
+    return { specId, path, content };
+  }
+  const { specId, path, absolute } = resolveSpecFile(ws, options.specId, 'spec.md', t);
   if (!existsSync(absolute)) {
-    throw new UsageError(options.fileTree ? t.fileTreeNotFound(path) : t.specNotFound(path));
+    throw new UsageError(t.specNotFound(path));
   }
   const content = selectDocumentContent(readFileSync(absolute, 'utf8'), options.historyOnly);
   if (!options.smoke) return { specId, path, content };
