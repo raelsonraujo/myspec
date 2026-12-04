@@ -1,17 +1,17 @@
 ---
 name: myspec-quantificar
-description: Mede as métricas de qualidade definidas pelos arquivos de métrica aprovados pelo desenvolvedor em minhas-specs/metricas no projeto como um todo, julga os resultados frente a seus portões e transforma as áreas mais fracas em oportunidades de melhoria priorizadas que podem originar novas specs. Use para medição geral de qualidade, análise de métricas ou prioridades baseadas nelas; use myspec-auditar para conformidade com práticas e orientações.
+description: Mede as métricas de qualidade definidas pelos arquivos de métrica aprovados pelo desenvolvedor em minhas-specs/metricas no projeto como um todo, julga os resultados frente a seus portões e transforma as áreas mais fracas em oportunidades de melhoria priorizadas que podem originar novas specs. Use para medição geral de qualidade, análise de métricas ou prioridades baseadas nelas. Use myspec-auditar para conformidade com as regras do repositório.
 ---
 
 # Myspec Quantificar
 
-Meça as métricas de qualidade aprovadas no projeto inteiro e transforme as áreas mais fracas em oportunidades priorizadas de melhoria. (`{{skill:myspec-inspecionar}}` avalia uma spec; `{{skill:myspec-auditar}}` revisa conformidade com práticas e orientações.)
+Meça as métricas de qualidade aprovadas no projeto inteiro e transforme as áreas mais fracas em oportunidades priorizadas de melhoria. Use `{{skill:myspec-inspecionar}}` para avaliar uma spec e `{{skill:myspec-auditar}}` para revisar a conformidade com as regras do repositório.
 
 > **Comandos da CLI:** cada comando tem dois nomes válidos: o em inglês responde em inglês, e o em português responde em português. `gate` ou `portao`, `finish` ou `finalizar`, `activate` ou `ativar`, `approve` ou `aprovar`, `check-patch` ou `conferir-correcao`, `rule` ou `regra`, `metric` ou `metrica`.
 
 ## Portão de orientações
 
-Leia toda regra em `minhas-specs/praticas-de-codigo/` e `minhas-specs/orientacoes-gerais/` (rode `myspec regra -f`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios; exponha conflitos com instruções de maior prioridade.
+Leia toda regra em `minhas-specs/praticas-de-codigo/`, `minhas-specs/orientacoes-gerais/` e `minhas-specs/arquitetura/` (rode `myspec regra -f`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios; exponha conflitos com instruções de maior prioridade.
 
 ## Fluxo
 

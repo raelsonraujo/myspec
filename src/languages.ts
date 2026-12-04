@@ -18,6 +18,7 @@ export interface WorkspaceLayout {
   dir: string;
   codingPractices: string;
   generalGuidelines: string;
+  architecture: string;
   specs: string;
   specManifest: SpecManifestLayout;
   /** Folder with one approved metric definition per file. */
@@ -71,6 +72,7 @@ export const LANGUAGES: Record<LanguageId, Language> = {
       dir: 'my-specs',
       codingPractices: 'coding-practices',
       generalGuidelines: 'general-guidelines',
+      architecture: 'architecture',
       specs: 'specs',
       specManifest: {
         fileName: 'manifest.json', version: 'version', specs: 'specs', id: 'id', status: 'status',
@@ -109,6 +111,7 @@ export const LANGUAGES: Record<LanguageId, Language> = {
       dir: 'minhas-specs',
       codingPractices: 'praticas-de-codigo',
       generalGuidelines: 'orientacoes-gerais',
+      architecture: 'arquitetura',
       specs: 'specs',
       specManifest: {
         fileName: 'manifesto.json', version: 'versao', specs: 'especificacoes', id: 'identificador', status: 'situacao',

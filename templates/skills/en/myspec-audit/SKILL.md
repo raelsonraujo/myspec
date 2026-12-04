@@ -1,15 +1,15 @@
 ---
 name: myspec-audit
-description: Review the whole project's compliance with developer-approved coding practices and general guidelines, recording evidence, violations, review gaps, and prioritized follow-up in a compliance report. Use for a project-wide rules audit or a general sweep of adherence to repository guidance; use myspec-quantify for metric analysis and myspec-inspect for one spec's acceptance review.
+description: Review the whole project's compliance with developer-approved architecture rules, coding practices, and general guidelines, recording evidence, violations, review gaps, and prioritized follow-up in a compliance report. Use for a project-wide rules audit or a general sweep of adherence to repository guidance; use myspec-quantify for metric analysis and myspec-inspect for one spec's acceptance review.
 ---
 
 # Myspec Audit
 
-Sweep the whole project for adherence to approved coding practices and general guidelines and save `my-specs/reports/compliance-report.md`. No spec or metric definition is required.
+Sweep the whole project for adherence to approved architecture rules, coding practices, and general guidelines and save `my-specs/reports/compliance-report.md`. No spec or metric definition is required.
 
 ## Guidance Gate
 
-Read repository instructions and every Markdown file under `my-specs/coding-practices/` and `my-specs/general-guidelines/` (including nested folders — run `myspec rule -f`, or `myspec rule` to list and `myspec rule <name>` for one). Treat applicable `Status: Approved` documents as mandatory and surface conflicts with higher-priority instructions.
+Read repository instructions and every Markdown file under `my-specs/coding-practices/`, `my-specs/general-guidelines/`, and `my-specs/architecture/` (including nested folders — run `myspec rule -f`, or `myspec rule` to list and `myspec rule <name>` for one). Treat applicable `Status: Approved` documents as mandatory and surface conflicts with higher-priority instructions.
 
 ## Workflow
 

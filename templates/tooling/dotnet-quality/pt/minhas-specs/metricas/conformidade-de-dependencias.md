@@ -10,7 +10,7 @@ Criado em: `{{date}}`
 
 ## Definição
 
-Violações das regras de dependência aprovadas em `minhas-specs/orientacoes-gerais/regras-de-dependencia.md`, por regra: cada teste de arquitetura reprovado é uma regra violada, e sua mensagem lista os tipos e as dependências que a violam.
+Violações das regras de dependência aprovadas em `regras-de-dependencia.md`, por regra: cada teste de arquitetura reprovado é uma regra violada, e sua mensagem lista os tipos e as dependências que a violam.
 
 ## Contexto de execução
 
@@ -28,7 +28,7 @@ Violações das regras de dependência aprovadas em `minhas-specs/orientacoes-ge
 - Instalação ou restauração: siga `minhas-specs/medicao/README.md` e depois execute `dotnet restore {{solution}}`
 - Comando de medição: `pwsh -NoProfile -File minhas-specs/medicao/executar-testes-de-arquitetura.ps1` ou `bash minhas-specs/medicao/executar-testes-de-arquitetura.sh`, que executam `dotnet test {{solution}} --configuration Release --filter "Category=Architecture" --logger "trx;LogFilePrefix=arquitetura" --results-directory minhas-specs/medicao/arquitetura`
 - Formato e caminho do resultado: um TRX por projeto de testes, com o `outcome` e a mensagem de falha de cada teste, cujo nome começa com o ID da regra; `minhas-specs/medicao/arquitetura/arquitetura_*.trx`
-- Escopo: as regras aprovadas em `minhas-specs/orientacoes-gerais/regras-de-dependencia.md`, aplicadas aos assemblies de produção carregados pelos testes de arquitetura
+- Escopo: as regras aprovadas em `regras-de-dependencia.md`, aplicadas aos assemblies de produção carregados pelos testes de arquitetura
 - Exclusões: somente as exceções pontuais aprovadas na orientação de regras de dependência
 - Isolamento de código alterado: execute apenas as regras cujos namespaces de origem a spec altera, repetindo `-Rules <ID>` (PowerShell, também aceita `-Rules DEP-01,DEP-02`) ou `--rule <ID>` (Bash)
 - Valores registrados: quantidade de regras executadas, aprovadas e violadas; e, para cada regra violada, seu ID e os tipos e dependências citados na mensagem de falha
@@ -43,7 +43,7 @@ Cada regra é uma decisão de arquitetura aprovada pelo time, então violá-la b
 
 ## Documentos relacionados do contrato
 
-- `minhas-specs/orientacoes-gerais/regras-de-dependencia.md`, que lista as regras, seus testes e suas exceções
+- `regras-de-dependencia.md`, que lista as regras, seus testes e suas exceções
 - `minhas-specs/metricas/acoplamento.md`, que mede quantos tipos cada classe e cada membro usam, sem julgar a direção
 
 ## Decisões e contrapartidas

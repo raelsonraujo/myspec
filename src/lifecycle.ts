@@ -343,7 +343,7 @@ export function matchContractDoc(docs: ContractDoc[], input: string): ContractDo
 export function approveContractDocument(options: ApproveOptions): ApproveResult {
   const t = messages(options.language);
   const ws = resolveWorkspace(options.root, t);
-  const allowedFolders = [ws.layout.metrics, ws.layout.codingPractices, ws.layout.generalGuidelines];
+  const allowedFolders = [ws.layout.metrics, ws.layout.codingPractices, ws.layout.generalGuidelines, ws.layout.architecture];
 
   // Accept absolute paths, repo-relative paths, workspace-relative paths, or bare contract file names.
   const trimmedTarget = options.targetPath.trim();

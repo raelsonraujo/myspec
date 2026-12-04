@@ -25,6 +25,8 @@ export interface ToolingTemplate {
    * version they shipped (LF line endings, `{{solution}}` unrendered), keyed by path inside that folder.
    */
   legacyMeasurement?: { dir: string; sha256: Record<string, string[]> };
+  /** Previous paths for contract documents, keyed by their current generated path. */
+  legacyDocumentPaths?: Record<string, string[]>;
 }
 
 /** Values substituted into `{{name}}` placeholders of tooling artifacts. */
@@ -40,8 +42,10 @@ export function listToolingTemplates(): ToolingTemplate[] {
     .filter((entry) => entry.isDirectory())
     .map((entry) => {
       const dir = join(TOOLING_ROOT, entry.name);
-      const { description, measurementNames, legacyMeasurement } = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'));
-      return { id: entry.name, dir, description, measurementNames, legacyMeasurement };
+      const { description, measurementNames, legacyMeasurement, legacyDocumentPaths } = JSON.parse(
+        readFileSync(join(dir, 'template.json'), 'utf8'),
+      );
+      return { id: entry.name, dir, description, measurementNames, legacyMeasurement, legacyDocumentPaths };
     })
     .sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -68,6 +72,7 @@ export interface ToolingArtifact {
   content: string;
   /** For artifacts of the measurement folder, their English path there, which is the name earlier versions shipped. */
   templateName?: string;
+  legacyDocumentPaths?: string[];
 }
 
 /** Returns the rendered artifacts of a template for a language. */
@@ -83,6 +88,7 @@ export function planToolingArtifacts(id: string, language: LanguageId, variables
       path,
       content: renderVariables(readFileSync(join(sourceDir, file), 'utf8'), variables),
       templateName: path.startsWith(`${measurementDir}/`) ? (englishNames.get(name) ?? name) : undefined,
+      legacyDocumentPaths: template.legacyDocumentPaths?.[path],
     };
   });
 }

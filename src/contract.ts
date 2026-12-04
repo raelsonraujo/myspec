@@ -30,7 +30,7 @@ export interface ReadContractDocsResult {
 
 function foldersFor(ws: WorkspaceContext, kind: ContractDocKind): string[] {
   return kind === 'rule'
-    ? [ws.layout.codingPractices, ws.layout.generalGuidelines]
+    ? [ws.layout.codingPractices, ws.layout.generalGuidelines, ws.layout.architecture]
     : [ws.layout.metrics];
 }
 

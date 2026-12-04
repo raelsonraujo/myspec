@@ -6,7 +6,7 @@ Esta pasta foi gerada por `myspec install --tooling dotnet-quality`. Cada script
 | --- | --- | --- |
 | `gerar-relatorio-de-cobertura` | cobertura de linhas e ramos, complexidade ciclomática e CRAP score | Coverlet e ReportGenerator, em uma única execução de testes |
 | `medir-acoplamento` | acoplamento de tipos e membros | regra CA1506 dos analisadores do .NET SDK |
-| `executar-testes-de-arquitetura` | conformidade com as regras de dependência aprovadas em `minhas-specs/orientacoes-gerais/regras-de-dependencia.md` | ArchUnitNET |
+| `executar-testes-de-arquitetura` | conformidade com as regras de dependência aprovadas em `regras-de-dependencia.md` | ArchUnitNET |
 | `executar-benchmarks` | bytes alocados e tempo médio por operação dos caminhos críticos aprovados em `minhas-specs/orientacoes-gerais/caminhos-criticos-de-performance.md` | BenchmarkDotNet |
 
 A pasta fica no workspace, ao lado de `minhas-specs/metricas/`: as métricas definem o que medir e os portões, e esta pasta guarda como medir. Os scripts encontram a raiz do repositório a partir da própria pasta, então podem ser executados de qualquer diretório.
@@ -266,7 +266,8 @@ O `executar-benchmarks` encontra o projeto `*.Benchmarks`, executa-o em `Release
 1. Instale as dependências acima e rode cada script uma vez para confirmar que os resultados são gerados.
 2. Rode o skill `myspec-configurar` para revisar e aprovar, todos criados como `Status: Proposto`:
    - os seis documentos em [`minhas-specs/metricas/`](../metricas/), que definem as medições e os portões.
-   - os documentos em [`minhas-specs/orientacoes-gerais/`](../orientacoes-gerais/), que tratam de build e teste, regras de dependência, caminhos críticos de performance e limite de 15 critérios por spec. Preencha as regras de dependência, os caminhos críticos e seus orçamentos antes da aprovação.
+   - os documentos em [`minhas-specs/orientacoes-gerais/`](../orientacoes-gerais/), que tratam de build e teste, caminhos críticos de performance e limite de 15 critérios por spec. Preencha os caminhos críticos e seus orçamentos antes da aprovação.
+   - as regras de dependência geradas em `minhas-specs/arquitetura/`. Use `myspec regra` para localizar o documento em um workspace existente. Preencha as fronteiras e seus testes antes da aprovação.
    - os documentos em [`minhas-specs/praticas-de-codigo/`](../praticas-de-codigo/), que tratam de tipos de nível superior por arquivo, rastreabilidade de testes, dados e nomes de testes, isolamento e cobertura comportamental.
 3. Após a aprovação, o skill `myspec-inspecionar` usa esses comandos para medir o código de cada spec, e o skill `myspec-quantificar` os usa para gerar o `minhas-specs/relatorio-de-qualidade.md` do projeto inteiro.
 

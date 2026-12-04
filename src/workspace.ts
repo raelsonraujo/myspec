@@ -109,6 +109,7 @@ export function migrateWorkspace(root: string, from: LanguageId, to: LanguageId)
     'legacyProductDirectives',
     'codingPractices',
     'generalGuidelines',
+    'architecture',
     'specs',
     'metrics',
     'legacyMetrics',
@@ -304,7 +305,7 @@ export function relocateLegacyMeasurement(
 }
 
 /**
- * Points the measurement commands and result paths of metric files, general guidelines and coding practices at a moved folder,
+ * Points the measurement commands and result paths of metrics and rules at a moved folder,
  * renaming what follows the folder with `localize` when the files inside it were renamed too.
  */
 function repointDocuments(
@@ -316,7 +317,7 @@ function repointDocuments(
 ): string[] {
   if (from === to) return [];
   const pattern = new RegExp(`(^|[\\s\`"'(\\[])${escapeRegExp(from)}/([^\\s\`"')\\]]*)`, 'gm');
-  const documents = [layout.metrics, layout.generalGuidelines, layout.codingPractices].flatMap((folder) => {
+  const documents = [layout.metrics, layout.generalGuidelines, layout.codingPractices, layout.architecture].flatMap((folder) => {
     const dir = join(root, layout.dir, folder);
     return existsSync(dir) ? listFiles(dir).map((file) => `${layout.dir}/${folder}/${file}`) : [];
   });
@@ -348,7 +349,7 @@ export function scaffoldWorkspace(root: string, language: LanguageId): string[] 
   const layout = LANGUAGES[language].workspace;
   const workspace = join(root, layout.dir);
 
-  for (const folder of [layout.metrics, layout.codingPractices, layout.generalGuidelines, layout.specs]) {
+  for (const folder of [layout.metrics, layout.codingPractices, layout.generalGuidelines, layout.architecture, layout.specs]) {
     const dir = join(workspace, folder);
     mkdirSync(dir, { recursive: true });
     if (readdirSync(dir).length === 0) {

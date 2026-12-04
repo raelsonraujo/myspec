@@ -71,13 +71,13 @@ static string[] ReadApprovedChecks(string[] available)
 {
     var workspace = Workspace();
     var folders = workspace == "my-specs"
-        ? new[] { "general-guidelines", "coding-practices" }
-        : new[] { "orientacoes-gerais", "praticas-de-codigo" };
+        ? new[] { "general-guidelines", "coding-practices", "architecture" }
+        : new[] { "orientacoes-gerais", "praticas-de-codigo", "arquitetura" };
 
     var approved = new HashSet<string>();
     foreach (var folder in folders.Select(folder => Path.Combine(workspace, folder)).Where(Directory.Exists))
     {
-        foreach (var path in Directory.EnumerateFiles(folder, "*.md"))
+        foreach (var path in Directory.EnumerateFiles(folder, "*.md", SearchOption.AllDirectories))
         {
             var content = File.ReadAllText(path);
             if (!Regex.IsMatch(content, @"^Status:[ \t]*(Approved|Aprovado)[ \t]*\r?$", RegexOptions.Multiline))

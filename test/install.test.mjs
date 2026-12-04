@@ -179,7 +179,7 @@ describe('myspec install', () => {
     const dir = repo();
     installOk(dir, '-p', 'codex', '-l', 'en');
 
-    for (const folder of ['metrics', 'coding-practices', 'general-guidelines', 'specs']) {
+    for (const folder of ['metrics', 'coding-practices', 'general-guidelines', 'architecture', 'specs']) {
       assert.ok(existsSync(join(dir, 'my-specs', folder, '.gitkeep')), folder);
     }
     assert.ok(!existsSync(join(dir, 'my-specs/product-directives')));
@@ -191,7 +191,7 @@ describe('myspec install', () => {
     const dir = repo();
     installOk(dir, '-p', 'codex', '-l', 'pt');
 
-    for (const folder of ['metricas', 'praticas-de-codigo', 'orientacoes-gerais', 'specs']) {
+    for (const folder of ['metricas', 'praticas-de-codigo', 'orientacoes-gerais', 'arquitetura', 'specs']) {
       assert.ok(existsSync(join(dir, 'minhas-specs', folder, '.gitkeep')), folder);
     }
     assert.ok(!existsSync(join(dir, 'my-specs')));
@@ -590,7 +590,7 @@ describe('myspec install --tooling', () => {
       'minhas-specs/metricas/conformidade-de-dependencias.md',
       'minhas-specs/metricas/performance.md',
       'minhas-specs/orientacoes-gerais/comandos-de-build-e-teste.md',
-      'minhas-specs/orientacoes-gerais/regras-de-dependencia.md',
+      'minhas-specs/arquitetura/regras-de-dependencia.md',
       'minhas-specs/orientacoes-gerais/caminhos-criticos-de-performance.md',
       'minhas-specs/orientacoes-gerais/limite-de-criterios-de-aceitacao-por-spec.md',
       'minhas-specs/praticas-de-codigo/um-tipo-de-nivel-superior-por-arquivo.md',
@@ -660,7 +660,7 @@ describe('myspec install --tooling', () => {
     assert.match(read(dir, 'my-specs/metrics/test-coverage.md'), /^## Gates\n\nNone\.$/m);
     assert.match(read(dir, 'my-specs/metrics/coupling.md'), /^\| Members with coupling above 40 \| `= 0` \| Both \| Attention \|$/m);
     assert.match(read(dir, 'my-specs/metrics/dependency-conformance.md'), /^\| Violated dependency rules \| `= 0` \| Both \| Blocking \|$/m);
-    assert.ok(existsSync(join(dir, 'my-specs/general-guidelines/dependency-rules.md')));
+    assert.match(read(dir, 'my-specs/architecture/dependency-rules.md'), /^Status: Proposed$/m);
     // The coupling thresholds and the gates of its metric must stay in sync.
     assert.equal(read(dir, 'my-specs/measurement/CodeMetricsConfig.txt'), 'CA1506(Type): 95\nCA1506: 40\n');
     assert.match(read(dir, 'my-specs/metrics/coupling.md'), /^\| Types with coupling above 95 \|/m);
@@ -697,13 +697,22 @@ describe('myspec install --tooling', () => {
     const dir = dotnetRepo();
     installOk(dir, '-p', 'codex', '-l', 'en');
     writeFileSync(join(dir, 'my-specs/metrics/test-coverage.md'), 'approved metric');
+    const legacyRule = 'my-specs/general-guidelines/dependency-rules.md';
+    const approvedRule = '# Custom dependency rules\n\nStatus: Approved\n';
+    writeFileSync(join(dir, legacyRule), approvedRule);
 
     const result = installOk(dir, '-t', 'dotnet-quality');
 
     assert.equal(read(dir, 'my-specs/metrics/test-coverage.md'), 'approved metric');
+    assert.equal(read(dir, legacyRule), approvedRule);
+    assert.ok(!existsSync(join(dir, 'my-specs/architecture/dependency-rules.md')));
     assert.match(result.stdout, /= my-specs\/metrics\/test-coverage\.md \(already exists, kept\)/);
     assert.match(result.stdout, /\+ my-specs\/metrics\/crap-score\.md/);
     assert.ok(existsSync(join(dir, 'my-specs/measurement/run-coverage-report.ps1')));
+
+    installOk(dir, '-l', 'pt', '-t', 'dotnet-quality');
+    assert.equal(read(dir, 'minhas-specs/orientacoes-gerais/dependency-rules.md'), approvedRule.replace('Approved', 'Aprovado'));
+    assert.ok(!existsSync(join(dir, 'minhas-specs/arquitetura/regras-de-dependencia.md')));
   });
 
   it('reuses the installed provider and language when they are omitted', () => {
@@ -884,7 +893,7 @@ describe('tooling templates', () => {
         assert.ok([...planned.keys()].every((path) => path.startsWith(measurement) || !/\.(sh|ps1)$/.test(path)), language);
         for (const [path, content] of planned) {
           assert.doesNotMatch(content, /\{\{/, `${language}: ${path} has an unrendered placeholder`);
-          if (/\/(coding-practices|general-guidelines|praticas-de-codigo|orientacoes-gerais)\/[^/]+\.md$/.test(path)) {
+          if (/\/(architecture|coding-practices|general-guidelines|arquitetura|praticas-de-codigo|orientacoes-gerais)\/[^/]+\.md$/.test(path)) {
             const field = content.split('\n').find((line) => line.startsWith(`${appliesTo} `));
             assert.ok(field, `${path}: missing ${appliesTo}`);
             for (const name of field.slice(appliesTo.length + 1).split(', ')) {

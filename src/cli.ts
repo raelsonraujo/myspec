@@ -60,7 +60,7 @@ Commands:
   criteria           List a spec's acceptance criteria (ID and title), or show criterion <N> in full
   read               Print a spec's spec.md or file tree to the terminal
   inspection         Print a spec's latest inspection (or only its status with -s, or findings with -f)
-  rule               List rule files (coding practices & general guidelines), show one, or print all (--full)
+  rule               List coding practices, general guidelines, and architecture rules, show one, or print all (--full)
   metric             List metric files, show one, or print all (--full)
 
   Portuguese names: aprovar (approve), ativar (activate), portao or portão (gate), finalizar (finish),
@@ -494,16 +494,16 @@ function printResult(result: InstallResult): void {
           title: 'Próximos passos:',
           dependencies: readmes.map((path) => `Instale as dependências seguindo ${path}.`),
           setup: readmes.length
-            ? `Rode ${invoke(language.setupSkill)} para revisar e aprovar as métricas em ${metricsPath} e definir práticas de código.`
-            : `Rode ${invoke(language.setupSkill)} para definir métricas e práticas de código.`,
+            ? `Rode ${invoke(language.setupSkill)} para revisar e aprovar as métricas em ${metricsPath} e definir as regras do repositório.`
+            : `Rode ${invoke(language.setupSkill)} para definir métricas e regras do repositório.`,
           prescribe: `Rode ${invoke(language.prescribeSkill)} para escrever a primeira especificação.`,
         }
       : {
           title: 'Next steps:',
           dependencies: readmes.map((path) => `Install the dependencies following ${path}.`),
           setup: readmes.length
-            ? `Run ${invoke(language.setupSkill)} to review and approve the metrics in ${metricsPath} and define coding practices.`
-            : `Run ${invoke(language.setupSkill)} to define metrics and coding practices.`,
+            ? `Run ${invoke(language.setupSkill)} to review and approve the metrics in ${metricsPath} and define repository rules.`
+            : `Run ${invoke(language.setupSkill)} to define metrics and repository rules.`,
           prescribe: `Run ${invoke(language.prescribeSkill)} to write your first spec.`,
         };
   console.log(`\n${steps.title}`);

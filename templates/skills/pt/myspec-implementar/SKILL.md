@@ -11,10 +11,10 @@ Implemente uma spec ainda não finalizada de `minhas-specs/specs/<id-spec>/spec.
 
 ## Portões de orientações e ciclo de vida
 
-1. Leia toda regra em `minhas-specs/praticas-de-codigo/` e `minhas-specs/orientacoes-gerais/` (rode `myspec regra -f`, ou `myspec regra` / `myspec regra <nome>`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios e exponha conflitos com instruções de maior prioridade.
+1. Leia toda regra em `minhas-specs/praticas-de-codigo/`, `minhas-specs/orientacoes-gerais/` e `minhas-specs/arquitetura/` (rode `myspec regra -f`, ou `myspec regra` / `myspec regra <nome>`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios e exponha conflitos com instruções de maior prioridade.
 2. Leia `minhas-specs/specs/manifesto.json` e a entrada da spec. Se estiver ausente ou inconsistente, reconcilie via `{{skill:myspec-configurar}}` primeiro.
 3. Uma spec `finalizada` ou `descartada` é imutável: nunca a implemente, altere ou reabra; recomende `{{skill:myspec-prescrever}}` para qualquer trabalho posterior.
-4. Leia `spec.md` (rode `myspec <id-spec> ler`, ou `myspec <id-spec> ler -s` para só a seção de smoke) e confirme que seus critérios BDD (`CA-NN`) estão completos, claros e verificáveis. Práticas, orientações e portões de métricas aprovados aplicam-se diretamente de seus documentos, sem CAs duplicados. Se faltarem critérios específicos da mudança ou houver contradição, pause e recomende `{{skill:myspec-prescrever}}` em vez de adivinhar. Trate `## Histórico de revisões` apenas como contexto.
+4. Leia `spec.md` (rode `myspec <id-spec> ler`, ou `myspec <id-spec> ler -s` para só a seção de smoke) e confirme que seus critérios BDD (`CA-NN`) estão completos, claros e verificáveis. Práticas, orientações, regras de arquitetura e portões de métricas aprovados aplicam-se diretamente de seus documentos, sem CAs duplicados. Se faltarem critérios específicos da mudança ou houver contradição, pause e recomende `{{skill:myspec-prescrever}}` em vez de adivinhar. Trate `## Histórico de revisões` apenas como contexto.
 
 ## Plano de árvore de arquivos
 
@@ -45,7 +45,7 @@ Estabeleça sempre `minhas-specs/specs/<id-spec>/arvore-de-arquivos.md` no estad
 
 ## Regras de código
 
-- Siga as práticas de código aprovadas, convenções do repositório e padrões estabelecidos.
+- Siga as regras de arquitetura e práticas de código aprovadas, convenções do repositório e padrões estabelecidos.
 - Prefira a menor mudança coesa que atenda à spec; evite refatorações não relacionadas, duplicação evitável ou dependências não solicitadas.
 - Cubra cada critério BDD com testes automatizados quando viável; quando inviável, declare a limitação e o procedimento concreto de verificação e resultado. Nunca afirme cobertura sem evidência nomeada.
 - Nunca permita que orientações Myspec sobrescrevam instruções de maior prioridade; pause e exponha conflitos antes de editar o código afetado.

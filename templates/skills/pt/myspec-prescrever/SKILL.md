@@ -9,7 +9,7 @@ Transforme uma solicitação de mudança em um contrato enxuto e testável para 
 
 ## Portões de orientações e ciclo de vida
 
-1. Leia toda regra em `minhas-specs/praticas-de-codigo/` e `minhas-specs/orientacoes-gerais/` (rode `myspec regra -f`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios; exponha conflitos com instruções de maior prioridade.
+1. Leia toda regra em `minhas-specs/praticas-de-codigo/`, `minhas-specs/orientacoes-gerais/` e `minhas-specs/arquitetura/` (rode `myspec regra -f`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios; exponha conflitos com instruções de maior prioridade.
 2. Leia `minhas-specs/specs/manifesto.json` antes de criar ou revisar specs. Se estiver ausente ou inconsistente, reconcilie via `{{skill:myspec-configurar}}` primeiro.
 3. Nunca revise uma spec `finalizada` ou `descartada`, sua árvore, inspeções ou entrada de conclusão. Qualquer mudança que possa impactar uma spec finalizada — inclusive correção ou refatoração que preserve critérios — exige nova spec numerada; retomar o assunto de uma spec descartada também exige nova spec.
 4. Para cada spec criada, acrescente `{"identificador":"<pasta>","situacao":"proposta","inspecaoDeConclusao":null}` ao `manifesto.json` na mesma tarefa (relendo antes de gravar e preservando demais entradas e campos). Revisar spec `proposta` ou `ativa` preserva sua situação.
@@ -29,7 +29,7 @@ Escreva toda spec `proposta` ou `ativa` como descrição autônoma e no estado a
 2. Faça perguntas objetivas somente para ambiguidades relevantes que alterem escopo ou comportamento observável; nos demais casos, registre suposições conservadoras.
 3. Sugira um nome curto em kebab-case e atribua o próximo prefixo de três dígitos (`001`, `002`, ...) não usado por nenhuma pasta em `minhas-specs/specs/` nem entrada em `manifesto.json`.
 4. Salve `minhas-specs/specs/<NNN>-<nome>/spec.md` com [assets/modelo-de-spec.md](assets/modelo-de-spec.md). Nunca deixe a spec apenas no chat.
-5. Revise testabilidade, consistência interna, redação no estado atual e ausência de duplicação de práticas ou orientações.
+5. Revise testabilidade, consistência interna, redação no estado atual e ausência de duplicação de regras do repositório.
 6. Registre a spec no `manifesto.json` e retorne ambos os caminhos e as suposições registradas.
 
 ## Regras dos critérios de aceitação
@@ -37,5 +37,5 @@ Escreva toda spec `proposta` ou `ativa` como descrição autônoma e no estado a
 - Os critérios de aceitação em `spec.md` são a fonte única da verdade dos comportamentos observáveis específicos da mudança. Todo resultado obrigatório mencionado em Resumo ou Escopo deve constar em um CA.
 - Escreva cada critério como cenário BDD com ID estável (`CA-01`, `CA-02`, ...), precondições concretas `Dado`, uma ação/evento `Quando` e resultados verificáveis `Então` (e `E`) com entradas, valores esperados, efeitos de estado ou limites/unidades. Evite frases vagas ("funciona corretamente"). Não exige executor Gherkin nem convenção de nome de teste.
 - Separe caminhos distintos de sucesso, rejeição, permissão, fronteira e integridade de dados em critérios distintos.
-- Não repita nem parafraseie práticas de código, orientações gerais ou portões de métricas como CAs (inclusive critérios genéricos de conformidade); eles são exigidos diretamente de seus documentos. Referencie uma regra apenas quando precisar de contexto.
+- Não repita nem parafraseie práticas de código, orientações gerais, regras de arquitetura ou portões de métricas como CAs (inclusive critérios genéricos de conformidade); eles são exigidos diretamente de seus documentos. Referencie uma regra apenas quando precisar de contexto.
 - Descreva resultados, não planos de implementação; não invente comportamento além da solicitação.

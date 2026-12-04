@@ -5,11 +5,11 @@ description: Measure the quality metrics defined by the developer-approved metri
 
 # Myspec Quantify
 
-Measure approved quality metrics across the whole project and turn the weakest areas into prioritized improvement opportunities. (`{{skill:myspec-inspect}}` evaluates one spec; `{{skill:myspec-audit}}` reviews compliance with coding practices and guidelines.)
+Measure approved quality metrics across the whole project and turn the weakest areas into prioritized improvement opportunities. Use `{{skill:myspec-inspect}}` to evaluate one spec and `{{skill:myspec-audit}}` to review compliance with repository rules.
 
 ## Guidance Gate
 
-Read every rule under `my-specs/coding-practices/` and `my-specs/general-guidelines/` (run `myspec rule -f`). Treat applicable `Status: Approved` documents as mandatory; surface conflicts with higher-priority instructions.
+Read every rule under `my-specs/coding-practices/`, `my-specs/general-guidelines/`, and `my-specs/architecture/` (run `myspec rule -f`). Treat applicable `Status: Approved` documents as mandatory; surface conflicts with higher-priority instructions.
 
 ## Workflow
 

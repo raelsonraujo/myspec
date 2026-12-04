@@ -15,7 +15,7 @@ import { LANGUAGES, type LanguageId } from './languages.js';
 import { findManifest, writeManifest } from './manifest.js';
 import { PROVIDERS, UsageError, type ProviderId } from './providers.js';
 import { listSkills, renderTemplate } from './templates.js';
-import { planTooling, type ToolingVariables } from './tooling.js';
+import { planToolingArtifacts, type ToolingVariables } from './tooling.js';
 import {
   migrateWorkspace,
   localizeSpecManifest,
@@ -177,10 +177,15 @@ function addMigration(result: InstallResult, migration: WorkspaceMigration): voi
  */
 function applyTooling(root: string, id: string, language: LanguageId, variables: ToolingVariables): ToolingResult {
   const result: ToolingResult = { id, created: [], skipped: [] };
-  for (const [path, content] of planTooling(id, language, variables)) {
+  for (const { path, content, legacyDocumentPaths } of planToolingArtifacts(id, language, variables)) {
     const absolute = join(root, path);
     if (existsSync(absolute)) {
       result.skipped.push(path);
+      continue;
+    }
+    const legacyDocumentPath = legacyDocumentPaths?.find((previousPath) => existsSync(join(root, previousPath)));
+    if (legacyDocumentPath) {
+      result.skipped.push(legacyDocumentPath);
       continue;
     }
     mkdirSync(dirname(absolute), { recursive: true });

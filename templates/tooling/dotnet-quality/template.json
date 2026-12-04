@@ -18,6 +18,18 @@
       "benchmarks": "benchmarks"
     }
   },
+  "legacyDocumentPaths": {
+    "my-specs/architecture/dependency-rules.md": [
+      "my-specs/general-guidelines/dependency-rules.md",
+      "my-specs/general-guidelines/regras-de-dependencia.md",
+      "my-specs/architecture/regras-de-dependencia.md"
+    ],
+    "minhas-specs/arquitetura/regras-de-dependencia.md": [
+      "minhas-specs/orientacoes-gerais/regras-de-dependencia.md",
+      "minhas-specs/orientacoes-gerais/dependency-rules.md",
+      "minhas-specs/arquitetura/dependency-rules.md"
+    ]
+  },
   "legacyMeasurement": {
     "dir": "quality",
     "sha256": {

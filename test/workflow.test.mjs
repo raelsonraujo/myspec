@@ -768,7 +768,7 @@ describe('myspec read and inspection', () => {
 
     // Empty folders report a usage error.
     assert.equal(run('rule', '-d', dir).status, 2);
-    assert.match(run('rule', '-d', dir).stderr, /No rules found under my-specs\/coding-practices\/ or my-specs\/general-guidelines\//);
+    assert.match(run('rule', '-d', dir).stderr, /No rules found under my-specs\/coding-practices\/ or my-specs\/general-guidelines\/ or my-specs\/architecture\//);
     assert.equal(run('metric', '-d', dir).status, 2);
     assert.match(run('metric', '-d', dir).stderr, /No metrics found under my-specs\/metrics\//);
 
@@ -820,12 +820,13 @@ describe('myspec read and inspection', () => {
     );
     assert.equal(runOk('metric', '--full', '-d', dir).stdout, fullMetrics);
 
-    // Ambiguous bare name across coding-practices and general-guidelines asks for folder prefix.
+    // Ambiguous bare names ask for a folder prefix.
     writeFileSync(join(dir, 'my-specs/coding-practices/testing.md'), '# Practice Testing\n');
     writeFileSync(join(dir, 'my-specs/general-guidelines/testing.md'), '# Guideline Testing\n');
+    writeFileSync(join(dir, 'my-specs/architecture/testing.md'), '# Architecture Testing\n');
     const ambiguous = run('rule', 'testing', '-d', dir);
     assert.equal(ambiguous.status, 2);
-    assert.match(ambiguous.stderr, /Rule "testing" is ambiguous: coding-practices\/testing\.md, general-guidelines\/testing\.md/);
+    assert.match(ambiguous.stderr, /Rule "testing" is ambiguous: coding-practices\/testing\.md, general-guidelines\/testing\.md, architecture\/testing\.md/);
     assert.equal(runOk('rule', 'coding-practices/testing', '-d', dir).stdout, '# Practice Testing\n');
 
     // Unknown name and invalid combinations fail with exit code 2.
@@ -839,15 +840,46 @@ describe('myspec read and inspection', () => {
     runOk('install', '-d', dir, '-l', 'pt');
     assert.equal(
       runOk('regra', '-d', dir).stdout,
-      'praticas-de-codigo/clean-code.md\npraticas-de-codigo/testing.md\norientacoes-gerais/build-and-test.md\norientacoes-gerais/testing.md\n',
+      'praticas-de-codigo/clean-code.md\npraticas-de-codigo/testing.md\norientacoes-gerais/build-and-test.md\norientacoes-gerais/testing.md\n' +
+        'arquitetura/testing.md\n',
     );
     assert.equal(runOk('métrica', 'coverage', '-d', dir).stdout, metricA);
+    assert.equal(runOk('regra', 'arquitetura/testing', '-d', dir).stdout, '# Architecture Testing\n');
     assert.match(run('regra', 'inexistente', '-d', dir).stderr, /Regra "inexistente" não encontrada/);
     assert.match(run('metrica', 'inexistente', '-d', dir).stderr, /Métrica "inexistente" não encontrada/);
   });
 });
 
 describe('structured metric parsers and myspec gate', () => {
+  it('enforces an approved nested architecture rule across workspace language changes', () => {
+    const dir = gitRepo();
+    runOk('install', '-d', dir, '-p', 'gemini', '-l', 'en');
+    const rule = 'boundaries/dependencies.md';
+    mkdirSync(join(dir, 'my-specs/architecture/boundaries'));
+    writeFileSync(
+      join(dir, 'my-specs/architecture', rule),
+      '# Dependencies\n\nStatus: Proposed\n\n```json myspec\n' +
+        JSON.stringify({ kind: 'verify', commands: ['node -e "process.exit(1)"'] }) + '\n```\n',
+    );
+    assert.match(runOk('rule', '-f', '-d', dir).stdout, /architecture\/boundaries\/dependencies\.md/);
+    const proposed = JSON.parse(runOk('gate', '-d', dir, '--project', '--json').stdout);
+    assert.deepEqual(proposed.buildAndTest.sources, []);
+
+    runOk('approve', '-d', dir, 'dependencies', '-c', 'Enforce dependency boundaries');
+    assert.match(runOk('rule', 'dependencies', '-h', '-d', dir).stdout, /Enforce dependency boundaries/);
+    const approved = run('gate', '-d', dir, '--project', '--json');
+    assert.equal(approved.status, 1, approved.stderr);
+    assert.deepEqual(JSON.parse(approved.stdout).buildAndTest.sources, [`my-specs/architecture/${rule}`]);
+
+    runOk('install', '-d', dir, '-l', 'pt');
+    const migratedRule = `minhas-specs/arquitetura/${rule}`;
+    assert.match(read(dir, migratedRule), /^Status: Aprovado$/m);
+    assert.match(runOk('regra', 'dependencies', '-h', '-d', dir).stdout, /Contexto da aprovação: Enforce dependency boundaries/);
+    const migrated = run('portao', '-d', dir, '--project', '--json');
+    assert.equal(migrated.status, 1, migrated.stderr);
+    assert.deepEqual(JSON.parse(migrated.stdout).buildAndTest.sources, [migratedRule]);
+  });
+
   it('reads planned files from the tree only and compares them only for an active spec with baseCommit', () => {
     const dir = gitRepo();
     runOk('install', '-d', dir, '-p', 'gemini', '-l', 'pt');

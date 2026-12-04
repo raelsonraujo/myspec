@@ -9,10 +9,10 @@ Implement an unfinished spec from `my-specs/specs/<spec-id>/spec.md` using an ex
 
 ## Guidance & Lifecycle Gates
 
-1. Read every rule under `my-specs/coding-practices/` and `my-specs/general-guidelines/` (run `myspec rule -f`, or `myspec rule` / `myspec rule <name>`). Treat applicable `Status: Approved` documents as mandatory and surface conflicts with higher-priority instructions.
+1. Read every rule under `my-specs/coding-practices/`, `my-specs/general-guidelines/`, and `my-specs/architecture/` (run `myspec rule -f`, or `myspec rule` / `myspec rule <name>`). Treat applicable `Status: Approved` documents as mandatory and surface conflicts with higher-priority instructions.
 2. Read `my-specs/specs/manifest.json` and the spec's entry. If missing or inconsistent, reconcile via `{{skill:myspec-setup}}` first.
 3. A `finished` or `discarded` spec is immutable: never implement, modify, or reopen it; recommend `{{skill:myspec-prescribe}}` for any follow-up change.
-4. Read `spec.md` (run `myspec <spec-id> read`, or `myspec <spec-id> read -s` for just the smoke section) and verify its BDD acceptance criteria (`AC-NN`) are complete, unambiguous, and verifiable. Approved practices, guidelines, and metric gates apply directly from their own documents without duplicate ACs. If required change-specific criteria are missing, non-BDD, or contradictory, pause and recommend `{{skill:myspec-prescribe}}` instead of guessing. Treat any `## Revision History` section as context only.
+4. Read `spec.md` (run `myspec <spec-id> read`, or `myspec <spec-id> read -s` for just the smoke section) and verify its BDD acceptance criteria (`AC-NN`) are complete, unambiguous, and verifiable. Approved practices, guidelines, architecture rules, and metric gates apply directly from their own documents without duplicate ACs. If required change-specific criteria are missing, non-BDD, or contradictory, pause and recommend `{{skill:myspec-prescribe}}` instead of guessing. Treat any `## Revision History` section as context only.
 
 ## File-Tree Blueprint
 
@@ -43,7 +43,7 @@ Always establish `my-specs/specs/<spec-id>/file-tree.md` as an as-is implementat
 
 ## Coding Rules
 
-- Follow approved coding practices, repository conventions, and established patterns.
+- Follow approved architecture rules, coding practices, repository conventions, and established patterns.
 - Prefer the smallest cohesive change that satisfies the spec; avoid unrelated refactors, avoidable duplication, or unrequested dependencies.
 - Cover every BDD criterion with automated tests where feasible; when automation is infeasible, state the limitation and concrete verification procedure/result. Never claim coverage without named evidence.
 - Never let Myspec guidance override higher-priority instructions; pause and surface conflicts before editing affected code.

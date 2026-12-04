@@ -13,7 +13,7 @@ Avalie a implementação de uma spec ativa contra seu contrato explícito, regra
 
 ## Portões de orientações e ciclo de vida
 
-1. Leia toda regra em `minhas-specs/praticas-de-codigo/` e `minhas-specs/orientacoes-gerais/` (rode `myspec regra -f`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios; exponha conflitos com instruções de maior prioridade.
+1. Leia toda regra em `minhas-specs/praticas-de-codigo/`, `minhas-specs/orientacoes-gerais/` e `minhas-specs/arquitetura/` (rode `myspec regra -f`). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios; exponha conflitos com instruções de maior prioridade.
 2. Leia `minhas-specs/specs/manifesto.json`. Se estiver ausente ou inconsistente, reconcilie via `{{skill:myspec-configurar}}` primeiro.
 3. Apenas specs `ativa` podem ser inspecionadas para conclusão:
    - `proposta`: implementação não começou; reconcilie via configuração se já houver código.
@@ -25,13 +25,13 @@ Avalie a implementação de uma spec ativa contra seu contrato explícito, regra
 
 1. Leia a spec (`myspec <id-spec> ler`; use `myspec <id-spec> ler -s` para só a seção de smoke), `arvore-de-arquivos.md` (quando existir), `minhas-specs/metricas/` (quando existir, via `myspec metrica -f`) e a inspeção mais recente (se houver, via `myspec <id-spec> inspecao`; use `myspec <id-spec> inspecao -s` quando precisar só do veredito).
 2. Execute **`myspec <id-spec> gate`** (avaliação determinística), completo, sem `--skip-run` nem `--skip-build`, e com o código commitado: o `myspec finish` só aceita o resultado do portão mais recente da spec, aprovado e no mesmo commit da inspeção.
-   - Executa qualquer contrato de verificação aprovado em `orientacoes-gerais/*.md` e `praticas-de-codigo/*.md` (`"kind": "verify"`) e cada contrato de métrica aprovado em `metricas/*.md` (`"kind": "metric"`) uma única vez, eliminando repetições compartilhadas.
+   - Executa qualquer contrato de verificação aprovado em `orientacoes-gerais/`, `praticas-de-codigo/` e `arquitetura/` (`"kind": "verify"`) e cada contrato de métrica aprovado em `metricas/*.md` (`"kind": "metric"`) uma única vez, eliminando repetições compartilhadas.
    - Lê relatórios estruturados (`cobertura`, `sarif`, `trx`, `stryker`, `json`), isola código alterado via `commitBase` / `arvore-de-arquivos.md`, julga os `gates` declarados e verifica **desvio da árvore** (edições não planejadas ou arquivos intocados).
    - Para métricas aprovadas cujo formato o `myspec gate` não interprete automaticamente (como benchmarks comparados por máquina), execute o comando documentado e leia o resultado diretamente. Nunca invente, estime, instale ou substitua ferramentas; registre métricas indisponíveis/não aprovadas como `Não medida: <motivo>` e sugira `{{skill:myspec-configurar}}`.
    - Não atualize `minhas-specs/relatorios/relatorio-de-qualidade.md`; esse relatório pertence a `{{skill:myspec-quantificar}}`.
 3. Verifique cada critério BDD (`CA-NN`) de `spec.md` com evidência concreta de teste ou verificação cobrindo `Dado / Quando / Então / E` (`myspec <id-spec> criterio` lista os IDs e títulos para a tabela; `myspec <id-spec> criterio <N>` relê um critério):
    - Marque `Atendido` somente quando todos os resultados forem comprovados, `Não atendido` quando contradito ou `Evidência insuficiente` quando ausente/parcial. Nunca omita um CA nem use `Não aplicável`.
-   - Práticas de código, orientações gerais e portões de métricas aprovados aplicam-se diretamente de seus documentos; nunca exija CAs duplicados. Registre violações separadamente com `arquivo:linha` e regra de origem.
+   - Práticas de código, orientações gerais, regras de arquitetura e portões de métricas aprovados aplicam-se diretamente de seus documentos; nunca exija CAs duplicados. Registre violações separadamente com `arquivo:linha` e regra de origem.
    - Relate desvios não planejados da árvore apontados pelo `myspec gate` como achado de `Atenção` (ou `Não atendido` se violarem escopo/regras).
    - Trate `## Histórico de revisões` apenas como contexto; relate specs ambíguas/não-BDD ou comportamentos sem CA como lacuna de contrato e recomende `{{skill:myspec-prescrever}}`.
 4. Reavalie cada achado aberto da inspeção anterior e marque `Resolvido` (com evidência), `Aberto` (mantendo o ID original) ou `Superado` (citando a mudança do contrato). Numere novos achados após o maior ID anterior e marque regressões como `(regressão)`.

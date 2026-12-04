@@ -6,17 +6,17 @@ CLI de desenvolvimento orientado a especificações (SDD) para agentes de códig
 
 ## Instalação
 
-Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.7.29 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.7.29.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.7.29/myspec-0.7.29.tgz)
+Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.8.0 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.8.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.0/myspec-0.8.0.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.7.29.tgz
+npm install -g --ignore-scripts ./myspec-0.8.0.tgz
 myspec --version
 ```
 
 Para conferir a origem e a integridade do arquivo antes de instalar, use a [CLI do GitHub](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.7.29 ./myspec-0.7.29.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.8.0 ./myspec-0.8.0.tgz --repo raelsonraujo/myspec
 ```
 
 ## Configurando um repositório: `myspec install`
@@ -41,8 +41,9 @@ O comando gera:
 ├── .claude/skills/myspec-*/    # .codex/skills/ no Codex, .agents/skills/ no Gemini
 └── minhas-specs/               # my-specs/ em inglês
     ├── metricas/               # uma métrica de qualidade por arquivo
-    ├── praticas-de-codigo/     # práticas aprovadas pelo time
-    ├── orientacoes-gerais/     # orientações aprovadas pelo time
+    ├── arquitetura/           # padrões, fronteiras entre componentes e escolhas de ferramentas
+    ├── praticas-de-codigo/     # convenções de código
+    ├── orientacoes-gerais/     # regras de fluxo compartilhadas do Myspec
     └── specs/                  # uma pasta NNN-<nome>/ por spec, com spec.md, árvore de arquivos e inspeções
 ```
 
@@ -50,17 +51,17 @@ E instala estas skills:
 
 | Inglês | Português | O que faz |
 | --- | --- | --- |
-| `myspec-setup` | `myspec-configurar` | Define métricas, práticas de código e orientações gerais com o desenvolvedor. |
+| `myspec-setup` | `myspec-configurar` | Define métricas, regras de arquitetura, práticas de código e orientações gerais com o desenvolvedor. |
 | `myspec-prescribe` | `myspec-prescrever` | Escreve uma spec com critérios de aceitação BDD (`CA-01`, `CA-02`...). |
 | `myspec-implement` | `myspec-implementar` | Planeja a árvore de arquivos, ativa a spec e implementa. |
 | `myspec-inspect` | `myspec-inspecionar` | Confere a implementação contra a spec e as regras e registra uma inspeção com veredito. |
 | `myspec-patch` | `myspec-corrigir` | Faz um ajuste pequeno (até 5 arquivos por padrão) sem nova spec. |
 | `myspec-quantify` | `myspec-quantificar` | Mede as métricas no projeto inteiro e sugere melhorias. |
-| `myspec-audit` | `myspec-auditar` | Audita o projeto inteiro contra as práticas e orientações aprovadas. |
+| `myspec-audit` | `myspec-auditar` | Audita o projeto inteiro contra as regras aprovadas do repositório. |
 
 Chame uma skill com `$myspec-configurar` no Codex ou `/myspec-configurar` no Claude Code e no Gemini. Depois de instalar, comece pela skill de configuração e, em seguida, prescreva a primeira spec.
 
-Depois de atualizar a CLI, rode `myspec install` em cada repositório para atualizar as skills e o README padrão do workspace. A atualização preserva as specs, os documentos do contrato e os READMEs personalizados. Sem `-p` ou `-l`, o comando reaproveita os valores já instalados. Os providers se acumulam, e trocar o idioma renomeia o workspace para o novo idioma. Com `-t dotnet-quality`, a CLI também gera scripts de medição para .NET (cobertura, complexidade, CRAP, acoplamento, conformidade de dependências e performance), documentos propostos de métricas, práticas de código e orientações gerais e um README com os comandos de instalação das dependências.
+Depois de atualizar a CLI, rode `myspec install` em cada repositório para atualizar as skills e o README padrão do workspace. A atualização preserva as specs, os documentos do contrato e os READMEs personalizados. Sem `-p` ou `-l`, o comando reaproveita os valores já instalados. Os providers se acumulam, e trocar o idioma renomeia o workspace para o novo idioma. Com `-t dotnet-quality`, a CLI também gera scripts de medição para .NET (cobertura, complexidade, CRAP, acoplamento, conformidade de dependências e performance), documentos propostos de métricas e regras e um README com os comandos de instalação das dependências.
 
 ## Comandos
 
@@ -81,7 +82,7 @@ myspec listar -f "proposta,sem registro"
 
 ### `myspec approve <caminho>` (`aprovar`)
 
-Aprova um documento em `metricas/`, `praticas-de-codigo/` ou `orientacoes-gerais/`: muda o status para `Aprovado` e registra no histórico quem aprovou (pela identidade do `git config`), quando e por quê.
+Aprova um documento em `arquitetura/`, `praticas-de-codigo/`, `orientacoes-gerais/` ou `metricas/`. O comando muda o status para `Aprovado` e registra no histórico quem aprovou (pela identidade do `git config`), quando e por quê.
 
 ```bash
 myspec aprovar metricas/crap-score.md -c "Aprovação inicial"
@@ -97,7 +98,7 @@ myspec 1 ativar
 
 ### `myspec [<spec>] gate` (`portao` ou `portão`)
 
-Executa os comandos aprovados de build, testes e métricas, além das verificações automáticas declaradas nas práticas e orientações aprovadas, lê os relatórios gerados (Cobertura, SARIF, TRX, Stryker e JSON) e julga os limites de cada métrica. Para uma spec ativa, também aponta arquivos alterados fora da árvore planejada. Termina com código de erro se houver falha bloqueante, então serve também para CI.
+Executa os comandos aprovados de build, testes e métricas, além das verificações automáticas declaradas nas regras aprovadas do repositório, lê os relatórios gerados (Cobertura, SARIF, TRX, Stryker e JSON) e julga os limites de cada métrica. Para uma spec ativa, também aponta arquivos alterados fora da árvore planejada. Termina com código de erro se houver falha bloqueante, então serve também para CI.
 
 - `--project`: avalia as métricas do projeto inteiro, em vez de uma spec.
 - `--skip-run` / `--skip-build`: reaproveita relatórios existentes ou pula build e testes.
@@ -167,7 +168,7 @@ myspec 1 inspecao -h
 
 ### `myspec rule [<nome>] [--full | -f]` (`regra`)
 
-Lista os arquivos em `praticas-de-codigo/` e `orientacoes-gerais/`. Passe um nome ou caminho relativo para ler uma regra ou use `--full` (`-f`) para imprimir todas. Para consultar apenas o `Histórico de aprovação`, use `-h` com o nome da regra ou sem nome para consultar todas.
+Lista os arquivos em `praticas-de-codigo/`, `orientacoes-gerais/` e `arquitetura/`. Passe um nome ou caminho relativo para ler uma regra ou use `--full` (`-f`) para imprimir todas. Para consultar apenas o `Histórico de aprovação`, use `-h` com o nome da regra ou sem nome para consultar todas.
 
 ```bash
 myspec regra

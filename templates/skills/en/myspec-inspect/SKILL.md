@@ -11,7 +11,7 @@ Evaluate an active spec implementation against its explicit contract, approved r
 
 ## Guidance & Lifecycle Gates
 
-1. Read every rule under `my-specs/coding-practices/` and `my-specs/general-guidelines/` (run `myspec rule -f`). Treat applicable `Status: Approved` documents as mandatory; surface conflicts with higher-priority instructions.
+1. Read every rule under `my-specs/coding-practices/`, `my-specs/general-guidelines/`, and `my-specs/architecture/` (run `myspec rule -f`). Treat applicable `Status: Approved` documents as mandatory; surface conflicts with higher-priority instructions.
 2. Read `my-specs/specs/manifest.json`. If missing or inconsistent, reconcile via `{{skill:myspec-setup}}` first.
 3. Only `active` specs can be inspected for completion:
    - `proposed`: implementation has not started; reconcile via setup if code already exists.
@@ -23,13 +23,13 @@ Evaluate an active spec implementation against its explicit contract, approved r
 
 1. Read the spec (`myspec <spec-id> read`; use `myspec <spec-id> read -s` for just the smoke section), `file-tree.md` (when present), `my-specs/metrics/` (when present, via `myspec metric -f`), and the latest inspection (if any, via `myspec <spec-id> inspection`; use `myspec <spec-id> inspection -s` when only its verdict is needed).
 2. Run **`myspec <spec-id> gate`** (deterministic evaluation) in full, without `--skip-run` or `--skip-build`, with the code committed: `myspec finish` only accepts the spec's latest gate result when it passed on the inspected commit.
-   - Executes any approved `general-guidelines/*.md` and `coding-practices/*.md` verification contract (`"kind": "verify"`) and each approved `metrics/*.md` contract (`"kind": "metric"`) once, deduplicating shared runs.
+   - Executes any approved verification contract under `general-guidelines/`, `coding-practices/`, and `architecture/` (`"kind": "verify"`) and each approved `metrics/*.md` contract (`"kind": "metric"`) once, deduplicating shared runs.
    - Parses structured reports (`cobertura`, `sarif`, `trx`, `stryker`, `json`), isolates changed code via `baseCommit` / `file-tree.md`, evaluates declared `gates`, and checks **file-tree drift** (unplanned/untouched edits).
    - For any approved metric whose output format `myspec gate` cannot parse automatically (for example, benchmarks with machine-compared budgets), run its exact documented command and read its result path directly. Never invent, estimate, install, or substitute tools; record unavailable/unapproved metrics as `Not measured: <reason>` and suggest `{{skill:myspec-setup}}`.
    - Do not update `my-specs/reports/quality-report.md` (that belongs to `{{skill:myspec-quantify}}`).
 3. Verify every BDD acceptance criterion (`AC-NN`) in `spec.md` against concrete test or verification evidence covering its `Given / When / Then / And` outcomes (`myspec <spec-id> criteria` lists the IDs and titles for the table; `myspec <spec-id> criteria <N>` re-reads one criterion):
    - Mark `Met` only when all outcomes are verified, `Not met` when contradicted, or `Insufficient evidence` when missing/partial. Never omit an AC or mark it `Not applicable`.
-   - Approved coding practices, general guidelines, and metric gates are enforced directly from their own documents; never demand duplicate compliance ACs. Report rule violations separately with exact `file:line` and source rule.
+   - Approved coding practices, general guidelines, architecture rules, and metric gates are enforced directly from their own documents; never demand duplicate compliance ACs. Report rule violations separately with exact `file:line` and source rule.
    - Report any unplanned file-tree drift from `myspec gate` as an `Attention` finding (or `Not met` if it breaks scope/rules).
    - Treat `## Revision History` as context only; report ambiguous/non-BDD specs or missing change-specific ACs as a contract gap and recommend `{{skill:myspec-prescribe}}`.
 4. Re-examine every open finding from the previous inspection and mark it `Resolved` (with evidence), `Open` (keeping its original ID), or `Superseded` (naming the contract change). Number new findings after the highest earlier ID and mark regressions `(regression)`.

@@ -1,15 +1,15 @@
 ---
 name: myspec-auditar
-description: Revisa a conformidade do projeto inteiro com práticas de código e orientações gerais aprovadas pelo desenvolvedor, registrando evidências, violações, lacunas de revisão e próximos passos priorizados em um relatório de conformidade. Use para auditoria geral de regras ou varredura de aderência às orientações do repositório; use myspec-quantificar para métricas e myspec-inspecionar para os critérios de uma spec.
+description: Revisa a conformidade do projeto inteiro com regras de arquitetura, práticas de código e orientações gerais aprovadas pelo desenvolvedor, registrando evidências, violações, lacunas de revisão e próximos passos priorizados em um relatório de conformidade. Use para auditoria geral de regras ou varredura de aderência às orientações do repositório; use myspec-quantificar para métricas e myspec-inspecionar para os critérios de uma spec.
 ---
 
 # Myspec Auditar
 
-Faça uma varredura no projeto inteiro quanto à aderência a práticas de código e orientações gerais aprovadas e salve `minhas-specs/relatorios/relatorio-de-conformidade.md`. Não exige specs nem métricas.
+Faça uma varredura no projeto inteiro quanto à aderência a regras de arquitetura, práticas de código e orientações gerais aprovadas e salve `minhas-specs/relatorios/relatorio-de-conformidade.md`. Não exige specs nem métricas.
 
 ## Portão de orientações
 
-Leia instruções do repositório e todo arquivo Markdown em `minhas-specs/praticas-de-codigo/` e `minhas-specs/orientacoes-gerais/` (incluindo subpastas — rode `myspec regra -f`, ou `myspec regra` para listar e `myspec regra <nome>` para uma regra). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios e exponha conflitos com instruções de maior prioridade.
+Leia instruções do repositório e todo arquivo Markdown em `minhas-specs/praticas-de-codigo/`, `minhas-specs/orientacoes-gerais/` e `minhas-specs/arquitetura/` (incluindo subpastas — rode `myspec regra -f`, ou `myspec regra` para listar e `myspec regra <nome>` para uma regra). Trate documentos aplicáveis com `Status: Aprovado` como obrigatórios e exponha conflitos com instruções de maior prioridade.
 
 ## Fluxo
 

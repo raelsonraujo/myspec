@@ -1,6 +1,6 @@
 # my-specs
 
-Repository contract used by the Myspec skills. Metric, practice, and guideline documents start as `Status: Proposed` and only constrain the skills after a developer explicitly approves them (`Status: Approved`).
+Repository contract used by the Myspec skills. Metric and rule documents start as `Status: Proposed` and only constrain the skills after a developer explicitly approves them (`Status: Approved`).
 
 Contract documents are shared with the team and record their creator and approvers from Git. Everything under `specs/` is the developer's local working record: it carries no Git identity, only a status and a dated revision history.
 
@@ -8,10 +8,11 @@ Contract documents are shared with the team and record their creator and approve
 | --- | --- | --- |
 | `metrics/` | One quality metric the developer chose per file, with how to measure it and its gates | `myspec-setup` |
 | `measurement/` | Scripts and settings that measure the metrics, with installation steps in its README; absent without a tooling template | `myspec install --tooling` |
-| `coding-practices/` | One repository coding practice per file | `myspec-setup` |
+| `architecture/` | One architectural rule per file, covering design patterns, component boundaries, or persistence, infrastructure, and testing tools | `myspec-setup` |
+| `coding-practices/` | One code-level convention per file, such as test naming, data organization, or annotations | `myspec-setup` |
 | `general-guidelines/` | One guideline shared by all Myspec skills per file, including the build and test commands | `myspec-setup` |
 | `reports/quality-report.md` | Project-wide values of the approved metrics with improvement opportunities. The `reports/` folder carries its own `.gitignore` and stays out of version control | `myspec-quantify` |
-| `reports/compliance-report.md` | Project-wide assessment of approved coding practices and guidelines, with evidence, violations, and review gaps | `myspec-audit` |
+| `reports/compliance-report.md` | Project-wide assessment of approved repository rules, with evidence, violations, and review gaps | `myspec-audit` |
 | `specs/manifest.json` | Spec lifecycle and final inspection references | `myspec-setup`, `myspec-prescribe`, `myspec-implement`, `myspec-inspect` |
 | `specs/NNN-<name>/` | `spec.md`, `file-tree.md`, and `inspections/inspection-NNN.md` for each change | `myspec-prescribe`, `myspec-implement`, `myspec-inspect` |
 
@@ -35,7 +36,7 @@ The BDD acceptance criteria in each `spec.md` are the single source of truth for
 
 Proposed and active specs describe only the unit of work they currently require, as-is. Creating or revising a spec removes obsolete context, scope, and criteria and rewrites what still applies as a direct requirement, without comparisons with earlier revisions in the body. When earlier context matters, such as when a spec changes behavior delivered by another spec, it goes only in an optional `## Revision History` section at the end of the spec, or the equivalent section the project already uses, stating what changed and why. Implementation and inspection treat that section as context, never as requirements. Finished specs stay frozen.
 
-Approved coding practices, general guidelines, and quality metric gates are enforced directly from their source documents without an AC in each spec. Do not repeat or paraphrase practices or guidelines as criteria, including generic compliance criteria; reference the source only when context is needed. Their absence from the criteria is not a contract gap, and inspection reports violations against the source rule separately from AC results.
+Approved architecture rules, coding practices, general guidelines, and quality metric gates are enforced directly from their source documents without an AC in each spec. Do not repeat or paraphrase repository rules as criteria, including generic compliance criteria; reference the source only when context is needed. Their absence from the criteria is not a contract gap, and inspection reports violations against the source rule separately from AC results.
 
 Resolve missing, ambiguous, or changed behaviors in the spec's criteria before affected implementation work. Inspection reports contract gaps and cannot declare completion while a criterion is unmet or lacks evidence. Existing specs are not rewritten automatically on install. BDD scenarios may stay in Markdown and use the repository's existing test tooling and naming conventions.
 
@@ -43,13 +44,13 @@ Patching is the exception for unfinished work or changes that cannot impact a fi
 
 | Skill | Role |
 | --- | --- |
-| `myspec-setup` | Build the spec manifest and define metrics and their gates, coding practices, and guidelines. |
+| `myspec-setup` | Build the spec manifest and define metrics and their gates, architecture rules, coding practices, and general guidelines. |
 | `myspec-prescribe` | Turn a change request into a testable spec and register it as proposed. |
 | `myspec-implement` | Create the as-is file-tree blueprint (check-first by default, opt-in auto-implement), activate the spec, and implement it. |
 | `myspec-inspect` | Review the implementation (preferably in a fresh context) against the spec, approved rules, and `myspec gate`, then record an inspection for finalization via `myspec finish`. |
 | `myspec-patch` | Make a small fix of at most five files by default (verified with `myspec check-patch`), overridable by an approved project general guideline; impacts on finished specs require a new spec. |
 | `myspec-quantify` | Run `myspec gate --project` to judge project-wide approved metrics and suggest improvements that can start new specs. |
-| `myspec-audit` | Sweep the whole project for compliance with approved practices and guidelines, record evidence and review gaps, and prioritize follow-up. |
+| `myspec-audit` | Sweep the whole project for compliance with approved repository rules, record evidence and review gaps, and prioritize follow-up. |
 
 Use audit for project-wide adherence to rules, quantify for metric measurement, and inspect for one spec's acceptance review. Audit needs no metrics or specs and writes only `reports/compliance-report.md`. It follows each rule's scope and exceptions, distinguishes violations from missing evidence, makes partial review explicit, and revisits previous findings. It does not fix code or change spec lifecycle states.
 

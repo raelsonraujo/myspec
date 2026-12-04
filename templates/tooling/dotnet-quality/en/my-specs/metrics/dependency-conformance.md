@@ -10,7 +10,7 @@ Created on: `{{date}}`
 
 ## Definition
 
-Violations of the dependency rules approved in `my-specs/general-guidelines/dependency-rules.md`, per rule: each failed architecture test is a violated rule, and its message lists the types and dependencies that break it.
+Violations of the dependency rules approved in `dependency-rules.md`, per rule: each failed architecture test is a violated rule, and its message lists the types and dependencies that break it.
 
 ## Execution Context
 
@@ -29,7 +29,7 @@ Violations of the dependency rules approved in `my-specs/general-guidelines/depe
 - Measurement command: `pwsh -NoProfile -File my-specs/measurement/run-architecture-tests.ps1` or `bash my-specs/measurement/run-architecture-tests.sh`, which run `dotnet test {{solution}} --configuration Release --filter "Category=Architecture" --logger "trx;LogFilePrefix=architecture" --results-directory my-specs/measurement/architecture`
 - Output format: one TRX per test project, with the `outcome` and failure message of each test, whose name starts with its rule ID
 - Result path: `my-specs/measurement/architecture/architecture_*.trx`
-- Scope: the rules approved in `my-specs/general-guidelines/dependency-rules.md`, applied to the production assemblies the architecture tests load
+- Scope: the rules approved in `dependency-rules.md`, applied to the production assemblies the architecture tests load
 - Exclusions: only the one-off exceptions approved in the dependency rules guideline
 - Changed-code isolation: run only the rules whose source namespaces the spec changes, repeating `-Rules <ID>` (PowerShell, which also accepts `-Rules DEP-01,DEP-02`) or `--rule <ID>` (Bash)
 - Reported values: number of rules run, passed, and violated; and, for each violated rule, its ID and the types and dependencies its failure message names
@@ -44,7 +44,7 @@ Each rule is an architecture decision the team approved, so violating it blocks 
 
 ## Related Contract Documents
 
-- `my-specs/general-guidelines/dependency-rules.md`, which lists the rules, their tests, and their exceptions
+- `dependency-rules.md`, which lists the rules, their tests, and their exceptions
 - `my-specs/metrics/coupling.md`, which measures how many types each class and member uses, without judging direction
 
 ## Decisions and Tradeoffs

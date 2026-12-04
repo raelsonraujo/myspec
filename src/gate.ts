@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { prepareCommandLogFolder, runLoggedCommand, writeGateResult, type CommandLogFolder } from './command-log.js';
 import {
+  collectContractDocs,
   gitChangedFiles,
   gitDirtyFilesOutsideWorkspace,
   gitHead,
@@ -383,9 +384,8 @@ export function parseMetricDocument(filePath: string, content: string, t: Messag
 }
 
 /**
- * Discovers all approved `general-guidelines/*.md` and `coding-practices/*.md` (or `orientacoes-gerais/*.md` and
- * `praticas-de-codigo/*.md`) documents declaring a structured `json myspec` block with `"kind": "verify"`.
- * Guidelines run first, then practices, each folder in file-name order.
+ * Discovers approved rules declaring a structured `json myspec` block with `"kind": "verify"`.
+ * Guidelines run first, followed by coding practices and architecture rules, each in path order.
  */
 export function discoverVerifyContracts(
   ws: WorkspaceContext,
@@ -393,15 +393,11 @@ export function discoverVerifyContracts(
 ): { contracts: ParsedVerifyContract[]; errors: string[] } {
   const contracts: ParsedVerifyContract[] = [];
   const errors: string[] = [];
-  const documents = [ws.layout.generalGuidelines, ws.layout.codingPractices].flatMap((folder) => {
-    const dir = join(ws.workspaceDir, folder);
-    if (!existsSync(dir)) return [];
-    return readdirSync(dir)
-      .filter((f) => f.endsWith('.md'))
-      .sort()
-      .map((name) => ({ rel: `${ws.layout.dir}/${folder}/${name}`, absolute: join(dir, name) }));
-  });
-  for (const { rel, absolute } of documents) {
+  const folders = [ws.layout.generalGuidelines, ws.layout.codingPractices, ws.layout.architecture];
+  const documents = folders.flatMap((folder) =>
+    collectContractDocs(ws, [folder]).sort((a, b) => a.relPath < b.relPath ? -1 : a.relPath > b.relPath ? 1 : 0),
+  );
+  for (const { path: rel, absolute } of documents) {
     const content = readFileSync(absolute, 'utf8');
     const approved = /^Status:\s*(Approved|Aprovado)\s*$/m.test(content);
     if (!approved) continue;
@@ -760,7 +756,7 @@ export function runGate(options: GateOptions): GateReport {
     });
   };
 
-  // 1. Structured verify contracts from any approved general-guidelines/*.md
+  // 1. Structured verify contracts from approved rules.
   const verify = discoverVerifyContracts(ws, t);
   for (const err of verify.errors) blockingFailures.push(err);
   const allVerifyCommands = verify.contracts.flatMap((c) => c.commands);
