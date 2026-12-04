@@ -1,6 +1,6 @@
 ---
 name: myspec-prescrever
-description: Cria uma especificação de alteração de código pequena, clara e revisável por QA em uma pasta de nome sugerido sob minhas-specs/specs, registrando novas specs como proposta no manifesto e delimitando impactos em finalizadas em novas specs. Use para definir escopo, especificar ou escrever critérios de aceitação antes da implementação.
+description: Cria ou revisa uma especificação testável de alteração de código em minhas-specs/specs. Use para definir escopo, escrever critérios de aceitação ou conciliar specs propostas e ativas com as demais specs do projeto.
 ---
 
 # Myspec Prescrever
@@ -23,19 +23,27 @@ Escreva toda spec `proposta` ou `ativa` como descrição autônoma e no estado a
 - Registre contexto de revisões anteriores ou de outra spec alterada por esta apenas em uma seção opcional final `## Histórico de revisões` (data, o que mudou, motivo concreto e nome da pasta). Omita quando desnecessária; o corpo deve se sustentar sem ela.
 - Specs finalizadas e descartadas ficam congeladas e nunca são reescritas.
 
+## Revisão entre specs
+
+Antes de criar ou revisar qualquer spec, use o manifesto reconciliado para considerar todas as demais, inclusive as que estão sendo criadas ou revisadas na mesma tarefa. Compare o escopo solicitado e cada resultado nos dois sentidos: o que as outras specs já cobrem ou vão substituir e o que esta mudança duplicaria, contrariaria ou tornaria obsoleto nelas.
+
+- Revise o escopo e os critérios de cada spec proposta, ativa e finalizada. Use `myspec <id-spec> criterio` para localizar critérios, `myspec <id-spec> criterio <N>` para ler o cenário completo e `myspec <id-spec> ler` para conferir escopo e dependências. Compare as precondições e os resultados onde houver possível sobreposição. Specs descartadas servem de contexto histórico e não dão cobertura.
+- Mantenha cada resultado exigido na spec responsável por entregá-lo. Em sobreposição parcial, escreva só o resultado adicional ou alterado e cite a outra spec e o critério em Escopo quando forem pré-requisito. Para trabalho finalizado, confirme que o comportamento continua válido e prescreva qualquer alteração em nova spec numerada.
+- Quando uma spec proposta ou ativa substituir trabalho pendente, concilie as duas specs na mesma tarefa dentro do escopo autorizado pelo desenvolvedor. Remova requisitos duplicados ou obsoletos das specs afetadas, inclusive de escopo e suposições. Preserve os resultados necessários antes da entrega de uma mudança posterior e explicite a ordem de implementação quando ela importar. Uma proposta por si só não define precedência nem comprova entrega. Se a responsabilidade pelo requisito, a ordem pretendida ou a revisão de outra spec exigir decisão, mostre os IDs das specs e dos critérios afetados e resolva com o desenvolvedor antes de gravar a mudança em conflito.
+- Se a solicitação já estiver totalmente coberta, indique a spec e os critérios existentes e dispense a criação de outra spec. Se a conciliação deixar uma spec existente sem trabalho próprio, siga as regras de ciclo de vida acima. Para specs afetadas que tenham árvore ou inspeção, indique quais artefatos precisam ser conferidos à luz dos critérios revisados.
+
 ## Fluxo
 
-1. Leia a solicitação, o contexto relevante do repositório, as orientações aprovadas e `minhas-specs/metricas/` (quando existir, via `myspec metrica -f`) para conhecer os portões aplicáveis. Para conferir sobreposição com specs existentes, percorra os critérios delas com `myspec <id-spec> criterio` (um critério completo com `myspec <id-spec> criterio <N>`, ou a spec inteira com `myspec <id-spec> ler`) em vez de navegar pelas pastas manualmente.
+1. Leia a solicitação, o contexto relevante do repositório, as orientações aprovadas e `minhas-specs/metricas/` (quando existir, via `myspec metrica -f`) para conhecer os portões aplicáveis. Faça a revisão entre specs descrita acima, inclusive ao alterar um único critério.
 2. Faça perguntas objetivas somente para ambiguidades relevantes que alterem escopo ou comportamento observável; nos demais casos, registre suposições conservadoras.
-3. Sugira um nome curto em kebab-case e atribua o próximo prefixo de três dígitos (`001`, `002`, ...) não usado por nenhuma pasta em `minhas-specs/specs/` nem entrada em `manifesto.json`.
-4. Salve `minhas-specs/specs/<NNN>-<nome>/spec.md` com [assets/modelo-de-spec.md](assets/modelo-de-spec.md). Nunca deixe a spec apenas no chat.
-5. Revise testabilidade, consistência interna, redação no estado atual e ausência de duplicação de regras do repositório.
-6. Registre a spec no `manifesto.json` e retorne ambos os caminhos e as suposições registradas.
+3. Para uma nova spec, sugira um nome curto em kebab-case e atribua o próximo prefixo de três dígitos (`001`, `002`, ...) livre entre as pastas em `minhas-specs/specs/` e as entradas em `manifesto.json`. Para uma revisão, use a pasta existente e preserve sua situação.
+4. Antes de salvar, confira se o conjunto resultante é testável, descreve o estado atual, respeita as orientações aprovadas e está livre de requisitos duplicados ou obsoletos. Use [assets/modelo-de-spec.md](assets/modelo-de-spec.md) para specs novas.
+5. Salve cada `spec.md` afetado e registre as specs novas no `manifesto.json`. Informe os caminhos alterados, os critérios movidos ou removidos, as dependências e as suposições registradas.
 
 ## Regras dos critérios de aceitação
 
-- Os critérios de aceitação em `spec.md` são a fonte única da verdade dos comportamentos observáveis específicos da mudança. Todo resultado obrigatório mencionado em Resumo ou Escopo deve constar em um CA.
+- Os critérios de aceitação em `spec.md` são a fonte única da verdade dos comportamentos observáveis específicos da mudança. Cubra cada resultado obrigatório ou meta mensurável introduzida pela spec, inclusive os itens mencionados em Resumo, Escopo ou Suposições. Use os IDs dos critérios na árvore, nas evidências de implementação e nas inspeções.
 - Escreva cada critério como cenário BDD com ID estável (`CA-01`, `CA-02`, ...), precondições concretas `Dado`, uma ação/evento `Quando` e resultados verificáveis `Então` (e `E`) com entradas, valores esperados, efeitos de estado ou limites/unidades. Evite frases vagas ("funciona corretamente"). Não exige executor Gherkin nem convenção de nome de teste.
 - Separe caminhos distintos de sucesso, rejeição, permissão, fronteira e integridade de dados em critérios distintos.
-- Não repita nem parafraseie práticas de código, orientações gerais, regras de arquitetura ou portões de métricas como CAs (inclusive critérios genéricos de conformidade); eles são exigidos diretamente de seus documentos. Referencie uma regra apenas quando precisar de contexto.
+- Exija práticas de código, orientações gerais, regras de arquitetura e portões de métricas aprovados diretamente de seus documentos. Compare cada CA proposto com essas fontes e mantenha só o resultado específico da mudança. Cite regras herdadas quando precisar de contexto e exponha conflitos com orientações aprovadas para resolução.
 - Descreva resultados, não planos de implementação; não invente comportamento além da solicitação.

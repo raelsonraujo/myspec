@@ -6,17 +6,17 @@ A spec-driven development (SDD) CLI for coding agents (Codex, Claude Code, and G
 
 ## Installation
 
-You need Node.js 20 or later. Download the 0.8.0 package and run the commands below from the folder where you saved it. [Download myspec-0.8.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.0/myspec-0.8.0.tgz)
+You need Node.js 20 or later. Download the 0.8.1 package and run the commands below from the folder where you saved it. [Download myspec-0.8.1.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.1/myspec-0.8.1.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.8.0.tgz
+npm install -g --ignore-scripts ./myspec-0.8.1.tgz
 myspec --version
 ```
 
 To check the file's origin and integrity before installing, use the [GitHub CLI](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.8.0 ./myspec-0.8.0.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.8.1 ./myspec-0.8.1.tgz --repo raelsonraujo/myspec
 ```
 
 ## Setting up a repository: `myspec install`

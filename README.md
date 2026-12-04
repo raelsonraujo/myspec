@@ -6,17 +6,17 @@ CLI de desenvolvimento orientado a especificações (SDD) para agentes de códig
 
 ## Instalação
 
-Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.8.0 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.8.0.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.0/myspec-0.8.0.tgz)
+Você precisa de Node.js 20 ou superior. Baixe o pacote da versão 0.8.1 e rode os comandos abaixo na pasta onde salvou o arquivo. [Baixar myspec-0.8.1.tgz](https://github.com/raelsonraujo/myspec/releases/download/v0.8.1/myspec-0.8.1.tgz)
 
 ```bash
-npm install -g --ignore-scripts ./myspec-0.8.0.tgz
+npm install -g --ignore-scripts ./myspec-0.8.1.tgz
 myspec --version
 ```
 
 Para conferir a origem e a integridade do arquivo antes de instalar, use a [CLI do GitHub](https://cli.github.com/manual/gh_release_verify-asset):
 
 ```bash
-gh release verify-asset v0.8.0 ./myspec-0.8.0.tgz --repo raelsonraujo/myspec
+gh release verify-asset v0.8.1 ./myspec-0.8.1.tgz --repo raelsonraujo/myspec
 ```
 
 ## Configurando um repositório: `myspec install`

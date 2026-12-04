@@ -1,6 +1,6 @@
 ---
 name: myspec-prescribe
-description: Create a small, clear, QA-reviewable code change specification and save it in a suggested-name folder under my-specs/specs, registering new specs as proposed in the lifecycle manifest and scoping impacts on finished specs to new specs. Use when a developer asks to define, scope, specify, or write acceptance criteria for a feature, fix, refactor, or other code change before implementation.
+description: Create or revise a testable code change specification under my-specs/specs. Use to define scope, write acceptance criteria, or reconcile proposed and active specs with other specs in the workspace.
 ---
 
 # Myspec Prescribe
@@ -23,19 +23,27 @@ Write every `proposed` or `active` spec as a standalone, as-is description of th
 - Put context on earlier revisions or another spec changed by this one only in an optional closing `## Revision History` (date, what changed, concrete reason, folder ID). Omit it unless needed; the body must stand alone without it.
 - Finished and discarded specs are frozen and never rewritten.
 
+## Review Across Specs
+
+Before creating or revising any spec, use the reconciled manifest to account for every other spec, including others being drafted or revised in the same task. Compare the requested scope and each outcome in both directions: what the other specs already cover or will replace, and what this change would duplicate, conflict with, or make obsolete in them.
+
+- Review the scope and criteria of every proposed, active, and finished spec. Use `myspec <spec-id> criteria` to find criteria, `myspec <spec-id> criteria <N>` for the full scenario, and `myspec <spec-id> read` for scope and dependencies. Compare actual preconditions and outcomes wherever behavior may overlap. Discarded specs are historical context and provide no coverage.
+- Keep each required outcome in the spec responsible for delivering it. For partial overlap, write only the additional or changed outcome and cite the other spec and criterion in Scope when it is a prerequisite. For finished work, confirm the behavior still applies and prescribe any change in a new numbered spec.
+- When a proposed or active spec supersedes pending work, reconcile both specs in the same task within the developer's authorized scope. Remove duplicate or obsolete requirements from the affected specs, including stale scope and assumptions. Preserve outcomes needed before a later change ships and state the implementation order when it matters. A proposal alone does not establish precedence or delivery. If ownership, intended order, or a change to another spec needs a decision, show the affected spec and criterion IDs and resolve it with the developer before saving the conflicting change.
+- If the request is fully covered, point to the existing spec and criteria and skip creating another spec. If reconciliation leaves an existing spec with no independent work, apply the lifecycle rules above. For affected specs with a file tree or inspection, flag which artifacts need review against the revised criteria.
+
 ## Workflow
 
-1. Read the request, relevant repository context, approved guidance, and `my-specs/metrics/` (when present, via `myspec metric -f`) to know applicable gates. To check overlap with existing specs, scan their criteria with `myspec <spec-id> criteria` (one criterion in full with `myspec <spec-id> criteria <N>`, or the full spec with `myspec <spec-id> read`) instead of navigating spec folders manually.
+1. Read the request, relevant repository context, approved guidance, and `my-specs/metrics/` (when present, via `myspec metric -f`) to know applicable gates. Review the change across specs as described above, even for a revision to a single criterion.
 2. Ask focused questions only for material ambiguities that substantially alter scope or observable behavior; otherwise record conservative assumptions.
-3. Choose a concise kebab-case name and assign the next zero-padded three-digit prefix (`001`, `002`, ...) not used by any folder in `my-specs/specs/` or entry in `manifest.json`.
-4. Save `my-specs/specs/<NNN>-<name>/spec.md` using [assets/spec-template.md](assets/spec-template.md). Never leave a spec only in chat.
-5. Verify the body is testable, internally consistent, as-is, and free of duplicated repository rules.
-6. Register the spec in `manifest.json` and return both paths plus any recorded assumptions.
+3. For a new spec, choose a concise kebab-case name and assign the next zero-padded three-digit prefix (`001`, `002`, ...) unused by any folder in `my-specs/specs/` or entry in `manifest.json`. For a revision, use the existing folder and preserve its status.
+4. Before saving, check the resulting set for testability, as-is wording, consistency with approved guidance, and duplicate or obsolete requirements. Use [assets/spec-template.md](assets/spec-template.md) for new specs.
+5. Save each affected `spec.md` and register any new specs in `manifest.json`. Report the changed paths, criteria moved or removed, dependencies, and recorded assumptions.
 
 ## Acceptance Criteria Rules
 
-- Acceptance criteria in `spec.md` are the single source of truth for change-specific observable behavior. Every required change-specific outcome or target mentioned in Summary or Scope must have an AC.
+- Acceptance criteria in `spec.md` are the single source of truth for change-specific observable behavior. Cover every required outcome or measurable target introduced by this spec, including those mentioned in Summary, Scope, or Assumptions. Use the criterion IDs in the file tree, implementation evidence, and inspections.
 - Write every criterion as a BDD scenario with a stable ID (`AC-01`, `AC-02`, ...), concrete `Given` preconditions, one `When` action/event, and verifiable `Then` (and `And`) outcomes with concrete inputs, values, state effects, or units/thresholds. Avoid vague phrasing ("works correctly"). No Gherkin runner or specific test naming is required.
 - Separate distinct success, rejection, permission, boundary, and data-integrity outcomes into distinct criteria.
-- Do not repeat or paraphrase approved coding practices, general guidelines, architecture rules, or metric gates as ACs (including generic "follows guidelines" criteria); they are enforced directly from their source documents. Reference a rule only when needed for context.
+- Enforce approved coding practices, general guidelines, architecture rules, and metric gates directly from their source documents. Compare each draft AC with those sources and keep only the scenario's change-specific outcome. Cite inherited rules when needed for context and surface conflicts with approved guidance for resolution.
 - Describe outcomes, not implementation plans; do not invent product behavior beyond the request.
