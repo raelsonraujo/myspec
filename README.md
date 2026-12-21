@@ -102,6 +102,14 @@ Muda a spec de `proposta` para `ativa` no manifesto e registra o commit atual co
 myspec 1 ativar
 ```
 
+### `myspec <spec> discard` (`descartar`)
+
+Marca uma spec `proposta` como `descartada` no manifesto, mantendo `inspecaoDeConclusao: null`, a pasta e o `spec.md` como registro histórico. Specs `ativa`s ou `finalizada`s não podem ser descartadas.
+
+```bash
+myspec 2 descartar
+```
+
 ### `myspec [<spec>] gate` (`portao` ou `portão`)
 
 Executa os comandos aprovados de build, testes e métricas, além das verificações automáticas declaradas nas regras aprovadas do repositório, lê os relatórios gerados (Cobertura, SARIF, TRX, Stryker e JSON) e julga os limites de cada métrica. Para uma spec ativa, também aponta arquivos alterados fora da árvore planejada. Termina com código de erro se houver falha bloqueante, então serve também para CI.

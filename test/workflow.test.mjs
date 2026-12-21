@@ -191,6 +191,82 @@ describe('deterministic lifecycle CLI commands', () => {
     assert.equal(ptManifest.especificacoes[0].inspecaoDeConclusao, '002');
   });
 
+  it('discards a proposed spec in English and Portuguese, keeping its folder, and refuses non-proposed states', () => {
+    const dir = gitRepo();
+    runOk('install', '-d', dir, '-p', 'gemini', '-l', 'en');
+    for (const id of ['001-keep', '002-drop', '003-active', '004-done', '005-unregistered']) {
+      mkdirSync(join(dir, 'my-specs/specs', id), { recursive: true });
+      writeFileSync(join(dir, 'my-specs/specs', id, 'spec.md'), `# ${id}\n`);
+    }
+    writeFileSync(
+      join(dir, 'my-specs/specs/manifest.json'),
+      JSON.stringify({
+        version: 1,
+        specs: [
+          { id: '001-keep', status: 'proposed', completionInspection: null, note: 'custom' },
+          { id: '002-drop', status: 'proposed', completionInspection: null, owner: 'qa' },
+          { id: '003-active', status: 'active', completionInspection: null },
+          { id: '004-done', status: 'finished', completionInspection: '001' },
+        ],
+      }, null, 2),
+    );
+
+    // Discard proposed spec by number.
+    const disc = runOk('2', 'discard', '-d', dir);
+    assert.match(disc.stdout, /Discarded spec 002-drop \(discarded\)/);
+    assert.match(disc.stdout, /Manifest: my-specs\/specs\/manifest\.json/);
+    const manifest = JSON.parse(read(dir, 'my-specs/specs/manifest.json'));
+    assert.equal(manifest.specs[1].status, 'discarded');
+    assert.equal(manifest.specs[1].completionInspection, null);
+    assert.equal(manifest.specs[1].owner, 'qa');
+    assert.equal(manifest.specs[0].status, 'proposed');
+    assert.equal(manifest.specs[0].note, 'custom');
+    assert.ok(existsSync(join(dir, 'my-specs/specs/002-drop/spec.md')));
+
+    // Cannot discard already discarded, active, finished, or unregistered specs, or pass extra args.
+    const again = run('002-drop', 'discard', '-d', dir);
+    assert.equal(again.status, 2);
+    assert.match(again.stderr, /Spec "002-drop" is already discarded/);
+
+    const active = run('3', 'discard', '-d', dir);
+    assert.equal(active.status, 2);
+    assert.match(active.stderr, /Spec "003-active" is "active"; only a "proposed" spec can be discarded/);
+
+    const finished = run('4', 'discard', '-d', dir);
+    assert.equal(finished.status, 2);
+    assert.match(finished.stderr, /Spec "004-done" is already finished and immutable; it cannot be discarded/);
+
+    const unreg = run('5', 'discard', '-d', dir);
+    assert.equal(unreg.status, 2);
+    assert.match(unreg.stderr, /not registered/);
+
+    const extra = run('1', 'discard', 'extra', '-d', dir);
+    assert.equal(extra.status, 2);
+
+    // Discarded spec cannot be activated or finished.
+    assert.equal(run('2', 'activate', '-d', dir).status, 2);
+    assert.equal(run('2', 'finish', '-d', dir).status, 2);
+
+    // Portuguese alias answers in Portuguese and works with manifesto.json.
+    runOk('install', '-d', dir, '-l', 'pt');
+    const ptActive = run('3', 'descartar', '-d', dir);
+    assert.equal(ptActive.status, 2);
+    assert.match(ptActive.stderr, /A spec "003-active" está "ativa"; só uma spec "proposta" pode ser descartada/);
+
+    const ptDisc = runOk('1', 'descartar', '-d', dir);
+    assert.match(ptDisc.stdout, /Spec 001-keep descartada \(descartada\)/);
+    assert.match(ptDisc.stdout, /Manifesto: minhas-specs\/specs\/manifesto\.json/);
+    const ptManifest = JSON.parse(read(dir, 'minhas-specs/specs/manifesto.json'));
+    assert.equal(ptManifest.especificacoes[0].situacao, 'descartada');
+    assert.equal(ptManifest.especificacoes[0].inspecaoDeConclusao, null);
+    assert.equal(ptManifest.especificacoes[0].note, 'custom');
+    assert.ok(existsSync(join(dir, 'minhas-specs/specs/001-keep/spec.md')));
+
+    const ptAgain = run('1', 'descartar', '-d', dir);
+    assert.equal(ptAgain.status, 2);
+    assert.match(ptAgain.stderr, /A spec "001-keep" já está descartada/);
+  });
+
   it('checks patch eligibility against file limit and finished/proposed specs', () => {
     const dir = gitRepo();
     runOk('install', '-d', dir, '-p', 'gemini', '-l', 'en');

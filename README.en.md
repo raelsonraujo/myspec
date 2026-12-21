@@ -102,6 +102,14 @@ Moves the spec from `proposed` to `active` in the manifest and records the curre
 myspec 1 activate
 ```
 
+### `myspec <spec> discard` (`descartar`)
+
+Marks a `proposed` spec as `discarded` in the manifest with `completionInspection: null`, keeping its folder and `spec.md` as a historical record. `active` and `finished` specs cannot be discarded.
+
+```bash
+myspec 2 discard
+```
+
 ### `myspec [<spec>] gate` (`portao` or `portão`)
 
 Runs the approved build, test, and metric commands, plus the automated checks declared in the approved repository rules, reads the generated reports (Cobertura, SARIF, TRX, Stryker, and JSON), and judges each metric's thresholds. For an active spec, it also flags files changed outside the planned file tree. It exits with an error code on blocking failures, so it works in CI too.

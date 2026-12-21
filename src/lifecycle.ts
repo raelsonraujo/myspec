@@ -538,6 +538,60 @@ export function activateSpec(rootDir: string, specInput: string, language?: Mess
   };
 }
 
+export interface DiscardResult {
+  specId: string;
+  manifestPath: string;
+  status: string;
+}
+
+export function discardSpec(rootDir: string, specInput: string, language?: MessageLanguage): DiscardResult {
+  const t = messages(language);
+  const ws = resolveWorkspace(rootDir, t);
+  const specId = resolveSpecId(ws, specInput, t);
+  if (!specId || /[/\\]/.test(specId) || specId === '.' || specId === '..') {
+    throw new UsageError(t.invalidSpecId(specId));
+  }
+  const specFile = join(ws.workspaceDir, ws.layout.specs, specId, 'spec.md');
+  if (!existsSync(specFile)) {
+    throw new UsageError(t.specNotFound(`${ws.layout.dir}/${ws.layout.specs}/${specId}/spec.md`));
+  }
+
+  const manifestFile = resolveSpecManifestFile(ws, t);
+  const parsed = readSpecManifest(manifestFile.path, manifestFile.absolute, t);
+  const { data, format, entries } = parsed;
+  const entry = entries.find((item) => item[format.id] === specId);
+  if (!entry) {
+    throw new UsageError(
+      `${t.specNotRegistered(specId, manifestFile.path)} ${t.registerWith(LANGUAGES[ws.language].setupSkill, LANGUAGES[ws.language].prescribeSkill)}`,
+    );
+  }
+
+  const [proposed, active, finished, discarded] = format.statuses;
+  const currentStatus = entry[format.status] as string;
+  if (currentStatus === discarded) {
+    throw new UsageError(t.alreadyDiscarded(specId, discarded));
+  }
+  if (currentStatus === finished) {
+    throw new UsageError(t.finishedCannotDiscard(specId, finished));
+  }
+  if (currentStatus === active) {
+    throw new UsageError(t.activeCannotDiscard(specId, active, proposed));
+  }
+  if (currentStatus !== proposed) {
+    throw new Error(t.unexpectedStatus(currentStatus, specId));
+  }
+
+  entry[format.status] = discarded;
+  entry[format.completionInspection] = null;
+  writeFileSync(manifestFile.absolute, `${JSON.stringify(data, null, 2)}\n`);
+
+  return {
+    specId,
+    manifestPath: manifestFile.path,
+    status: discarded,
+  };
+}
+
 export interface FinishOptions {
   root: string;
   specId: string;

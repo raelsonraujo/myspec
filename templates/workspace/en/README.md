@@ -64,7 +64,7 @@ prescribe > implement (file tree check, or opt-in auto) > implement > inspect (`
 
 Repeat implement or patch followed by inspect as often as needed. Prefer implement over patch when a change exceeds the applicable patch file limit or affects a `proposed` spec or one without a file-tree blueprint.
 
-- `myspec approve <path>` approves contract documents with Git identity. `myspec <id> activate` activates a spec and records `baseCommit`.
+- `myspec approve <path>` approves contract documents with Git identity. `myspec <id> activate` activates a spec and records `baseCommit`. `myspec <id> discard` marks a `proposed` spec as `discarded` while keeping its folder as a record.
 - `myspec [<id>] gate [--project]` runs builds, tests, structured metric checks, and file-tree drift checks. `myspec <id> finish` verifies the latest passing inspection and Git baseline before finalizing. `myspec check-patch` validates patch eligibility.
 - `myspec list` prints all numbered specs in order as `NNN - title [status]`. Specs without a manifest entry appear as `unregistered`. Use `--filter` or `-f` with comma-separated statuses, such as `myspec list -f active,finished`.
 - `myspec <id> criteria [<N>]` lists criteria or prints one in full. `myspec <id> read` prints `spec.md`. Use `-s` for the smoke section, `-ft` for the tree and annotations, or `-fty` for the original YAML.

@@ -40,6 +40,13 @@ const en = {
   manifestLine: (path: string) => `  Manifest: ${path}`,
   baseCommitLine: (commit: string) => `  Base commit: ${commit}`,
 
+  // discard
+  alreadyDiscarded: (id: string, status: string) => `Spec "${id}" is already ${status}.`,
+  finishedCannotDiscard: (id: string, status: string) => `Spec "${id}" is already ${status} and immutable; it cannot be discarded.`,
+  activeCannotDiscard: (id: string, status: string, proposed: string) =>
+    `Spec "${id}" is "${status}"; only a "${proposed}" spec can be discarded. Decide what to do with the started implementation first.`,
+  discarded: (id: string, status: string) => `Discarded spec ${id} (${status})`,
+
   // finish
   alreadyFinished: (id: string, status: string, inspection: string) =>
     `Spec "${id}" is already ${status} (completion inspection: ${inspection}).`,
@@ -236,6 +243,12 @@ const pt: Messages = {
   alreadyActive: (id) => `Spec ${id}: já estava ativa`,
   manifestLine: (path) => `  Manifesto: ${path}`,
   baseCommitLine: (commit) => `  Commit base: ${commit}`,
+
+  alreadyDiscarded: (id, status) => `A spec "${id}" já está ${status}.`,
+  finishedCannotDiscard: (id, status) => `A spec "${id}" já está ${status} e não pode ser descartada.`,
+  activeCannotDiscard: (id, status, proposed) =>
+    `A spec "${id}" está "${status}"; só uma spec "${proposed}" pode ser descartada. Decida antes o que fazer com a implementação iniciada.`,
+  discarded: (id, status) => `Spec ${id} descartada (${status})`,
 
   alreadyFinished: (id, status, inspection) => `A spec "${id}" já está ${status} (inspeção de conclusão: ${inspection}).`,
   discardedCannotFinish: (id, status) => `A spec "${id}" está ${status}; nunca foi implementada e não pode ser finalizada.`,

@@ -13,7 +13,7 @@ Transforme uma solicitação de mudança em um contrato enxuto e testável para 
 2. Leia `minhas-specs/specs/manifesto.json` antes de criar ou revisar specs. Se estiver ausente ou inconsistente, reconcilie via `{{skill:myspec-configurar}}` primeiro.
 3. Nunca revise uma spec `finalizada` ou `descartada`, sua árvore, inspeções ou entrada de conclusão. Qualquer mudança que possa impactar uma spec finalizada — inclusive correção ou refatoração que preserve critérios — exige nova spec numerada; retomar o assunto de uma spec descartada também exige nova spec.
 4. Para cada spec criada, acrescente `{"identificador":"<pasta>","situacao":"proposta","inspecaoDeConclusao":null}` ao `manifesto.json` na mesma tarefa (relendo antes de gravar e preservando demais entradas e campos). Revisar spec `proposta` ou `ativa` preserva sua situação.
-5. Descarte uma spec `proposta` somente quando o desenvolvedor decidir explicitamente que ela não será implementada: altere apenas essa entrada para `"situacao":"descartada"`, com `inspecaoDeConclusao: null`, e mantenha a pasta e o `spec.md`. Spec `ativa` não é descartada; o desenvolvedor decide antes o que fazer com a implementação iniciada.
+5. Descarte uma spec `proposta` somente quando o desenvolvedor decidir explicitamente que ela não será implementada: use `myspec <id> descartar` (ou altere apenas essa entrada para `"situacao":"descartada"`, com `inspecaoDeConclusao: null`), mantendo a pasta e o `spec.md`. Spec `ativa` não é descartada; o desenvolvedor decide antes o que fazer com a implementação iniciada.
 
 ## Specs no estado atual
 

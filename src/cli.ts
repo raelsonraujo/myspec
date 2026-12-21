@@ -11,7 +11,7 @@ import { listSpecs, readSpec } from './read.js';
 import { readLatestInspection } from './inspection.js';
 import { formatContractDocs, readContractDocs } from './contract.js';
 import { LANGUAGES, parseLanguage, type LanguageId } from './languages.js';
-import { activateSpec, approveContractDocument, checkPatch, finishSpec } from './lifecycle.js';
+import { activateSpec, approveContractDocument, checkPatch, discardSpec, finishSpec } from './lifecycle.js';
 import { readManifest } from './manifest.js';
 import { messages, type MessageLanguage } from './messages.js';
 import { parseProviders, PROVIDERS, UsageError, type ProviderId } from './providers.js';
@@ -40,6 +40,7 @@ Usage:
   myspec list ${LIST_OPTIONS}
   myspec approve <path> [-c <context>] [--by <identity>] [-d <dir>]
   myspec <spec> activate [-d <dir>]
+  myspec <spec> discard [-d <dir>]
   myspec [<spec>] gate [--project] [--skip-run] [--skip-build] [--json] [-d <dir>]
   myspec <spec> finish [--inspection <NNN>] [--force] [-d <dir>]
   myspec check-patch [--limit <N>] [--base <ref>] [--json] [-d <dir>]
@@ -55,6 +56,7 @@ Commands:
   list               List every numbered spec as NNN - title [status]
   approve            Approve a metric, coding-practice, or general-guideline document using Git identity
   activate           Transition a proposed spec to active in the manifest and record its git baseCommit
+  discard            Mark a proposed spec as discarded in the manifest while keeping its folder as a record
   gate               Run build/tests and approved metrics, check file-tree drift, and evaluate thresholds
   finish             Finalize an active spec after verifying its latest passing inspection and git baseline
   check-patch        Check whether current git changes are eligible for patching (limit & finished specs)
@@ -65,9 +67,9 @@ Commands:
   rule               List coding practices, general guidelines, and architecture rules, show one, or print all (--full)
   metric             List metric files, show one, or print all (--full)
 
-  Portuguese names: aprovar (approve), ativar (activate), portao or portão (gate), finalizar (finish),
-  conferir-correcao (check-patch), abre or abrir (open), criterio or critério (criteria), ler (read),
-  inspecao or inspeção (inspection), regra (rule), metrica or métrica (metric), listar (list);
+  Portuguese names: aprovar (approve), ativar (activate), descartar (discard), portao or portão (gate),
+  finalizar (finish), conferir-correcao (check-patch), abre or abrir (open), criterio or critério (criteria),
+  ler (read), inspecao or inspeção (inspection), regra (rule), metrica or métrica (metric), listar (list);
   called by these names, the commands answer in Portuguese.
 
   The spec always comes before the command: myspec 1 gate, never myspec gate 1.
@@ -120,6 +122,7 @@ Examples:
   myspec list -f active,finished
   myspec approve my-specs/metrics/crap-score.md -c "Initial approval"
   myspec 001-cancel-order activate
+  myspec 2 discard
   myspec 1 gate
   myspec gate --project
   myspec 1 finish
@@ -138,6 +141,7 @@ Examples:
   myspec rule -f
   myspec metric crap-score
   myspec 1 ativar
+  myspec 2 descartar
   myspec 1 portao
   myspec 1 finalizar
   myspec 1 criterio 5
@@ -149,6 +153,7 @@ Examples:
 const COMMAND_ALIASES: Record<string, string> = {
   aprovar: 'approve',
   ativar: 'activate',
+  descartar: 'discard',
   portao: 'gate',
   'portão': 'gate',
   finalizar: 'finish',
@@ -182,7 +187,7 @@ const ENGLISH_ALIASES: Record<string, string> = {
 };
 
 /** Commands that take a spec, written before them: `myspec 1 gate`. */
-const SPEC_COMMANDS = new Set(['activate', 'gate', 'finish', 'open', 'criteria', 'read', 'inspection']);
+const SPEC_COMMANDS = new Set(['activate', 'discard', 'gate', 'finish', 'open', 'criteria', 'read', 'inspection']);
 const COMMANDS = new Set([...SPEC_COMMANDS, 'install', 'approve', 'check-patch', 'rule', 'metric', 'list']);
 const HISTORY_COMMANDS = new Set(['read', 'inspection', 'rule', 'metric']);
 
@@ -325,6 +330,14 @@ async function main(argv: string[]): Promise<number> {
     console.log(result.alreadyActive ? t.alreadyActive(result.specId) : t.activated(result.specId, result.status));
     console.log(t.manifestLine(result.manifestPath));
     if (result.baseCommit) console.log(t.baseCommitLine(result.baseCommit));
+    return 0;
+  }
+
+  if (command === 'discard') {
+    if (!spec || rest.length > 0) throw specUsage('[-d <dir>]');
+    const result = discardSpec(root, spec, language);
+    console.log(t.discarded(result.specId, result.status));
+    console.log(t.manifestLine(result.manifestPath));
     return 0;
   }
 

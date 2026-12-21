@@ -64,7 +64,7 @@ prescrever > implementar (conferência da árvore ou automático opcional) > imp
 
 Repita implementar ou corrigir seguido de inspecionar quantas vezes precisar. Prefira implementar a corrigir quando a mudança exceder o limite de arquivos aplicável ou afetar spec `proposta` ou sem plano de árvore de arquivos.
 
-- `myspec aprovar <caminho>` aprova documentos do contrato com identidade Git. `myspec <id> ativar` ativa a spec e registra `commitBase`.
+- `myspec aprovar <caminho>` aprova documentos do contrato com identidade Git. `myspec <id> ativar` ativa a spec e registra `commitBase`. `myspec <id> descartar` marca uma spec `proposta` como `descartada`, mantendo a pasta como registro.
 - `myspec [<id>] portao [--project]` executa builds, testes, verificações estruturadas de métricas e verificação de desvio da árvore. `myspec <id> finalizar` valida a última inspeção apta e a base Git antes de finalizar. `myspec conferir-correcao` valida a elegibilidade de correções.
 - `myspec listar` imprime todas as specs em ordem numérica, no formato `NNN - título [status]`. Specs que ainda não constam no manifesto aparecem como `sem registro`. Use `--filter` ou `-f` com os status separados por vírgula, como em `myspec listar -f ativa,finalizada`.
 - `myspec <id> criterio [<N>]` lista os critérios ou mostra um deles por completo. `myspec <id> ler` imprime o `spec.md`. Use `-s` para a seção de smoke, `-ft` para a árvore e as anotações ou `-fty` para o YAML original.
