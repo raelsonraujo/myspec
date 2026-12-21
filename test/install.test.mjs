@@ -1019,4 +1019,16 @@ describe('skill templates', () => {
       }
     }
   });
+
+  it('allows implement skills to update the file tree without developer input unless an AC is affected', () => {
+    const enImplement = read(join(TEMPLATES, 'skills/en/myspec-implement'), 'SKILL.md');
+    assert.match(enImplement, /without affecting any `AC-NN`.*without asking for developer input first/i);
+    assert.match(enImplement, /Only pause to request developer orientation during implementation when.*affects one or more acceptance criteria \(`AC-NN`\)/i);
+    assert.doesNotMatch(enImplement, /end the invocation awaiting the developer's decision/i);
+
+    const ptImplement = read(join(TEMPLATES, 'skills/pt/myspec-implementar'), 'SKILL.md');
+    assert.match(ptImplement, /sem afetar nenhum `CA-NN`.*sem pedir entrada do desenvolvedor antes/i);
+    assert.match(ptImplement, /Pause para pedir orientação ao desenvolvedor durante a implementação somente quando.*afetar um ou mais critérios de aceitação \(`CA-NN`\)/i);
+    assert.doesNotMatch(ptImplement, /encerre a invocação aguardando a decisão do desenvolvedor/i);
+  });
 });
